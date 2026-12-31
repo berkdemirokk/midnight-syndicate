@@ -46,7 +46,9 @@ export interface Place {
    *  low guard rail on the outside, with cars and scooters parked along the bends too. Only the look: the simulation's walls are the same. */
   street: { parked: number; trees: number; cafe: number; scooter: number; people: number; garland: number; smart?: boolean; wires?: number; edge?: 'barrier' | 'kerb'; /** No town: no lamps, kerbs, pavements or street things; a gravel verge, guard rails over drops, forest and rock (world/wild.ts). */ wild?: boolean; /** Rows of plain houses filling the hillside behind the street fronts, up to this many metres back (world/wild.ts). */ terraces?: number;
     /** Metres between washing lines strung across the lane from window to window, below the lower of the two eaves (0: none). */
-    laundry?: number };
+    laundry?: number;
+    /** Front gardens: the blocks stand behind a clipped hedge this far in from the pavement's outer edge, metres (0: none). */
+    garden?: number };
   lots: Lot[];
   /** Nostalgic tram: rails and overhead wire from the start line to here. */
   tram?: number;
@@ -88,30 +90,30 @@ export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagd
     street: { parked: 0.1, trees: 0.75, cafe: 0.2, scooter: 0.1, people: 0.8, garland: 0 } },
   /** İstiklal and Taksim: one long tram street between tall old fronts, then tight turns back through the quarter. */
   beyoglu: { country: 'tr', name: { tr: 'Beyoğlu', en: 'Beyoglu' }, pts: blocks([[0, 300], [0, -360, 40], [200, -360, 40], [260, -210, 60], [190, -70, 50], [300, 60, 60], [420, 140, 90], [420, 360, 70], [100, 390, 50], [0, 390, 30]], 40),
-    sea: 0, walk: 5.5, tram: 660, width: [[0, 6]],
+    sea: 0, walk: 5.5, tram: 2140, width: [[0, 6]],
     lots: [{ what: 'square', s: 55, len: 96, side: 1, set: 26 }, { what: 'church', s: 392, len: 30, side: -1, set: 9 }, { what: 'consulate', s: 560, len: 40, side: 1, set: 10 }],
-    paving: { from: 0, to: 660, stone: 'granite' },
-    houses: { kinds: [1, 3, 5, 7, 4, 1, 6, 5, 0, 3, 2], floors: (_s, x) => (x < 0.25 ? 3 : x < 0.75 ? 4 : 5), tall: 1.08, block: 0, arcade: 9 },
-    street: { parked: 0.05, trees: 0, cafe: 0.14, scooter: 0.1, people: 1.7, garland: 15 } },
+    paving: { from: 0, to: 2144, stone: 'granite' },
+    houses: { kinds: [1, 3, 5, 7, 4, 1, 6, 5, 0, 3, 2], floors: (_s, x) => (x < 0.3 ? 4 : x < 0.75 ? 5 : 6), tall: 1.14, block: 0, arcade: 9 },
+    street: { parked: 0, trees: 0, cafe: 0.04, scooter: 0.1, people: 1.7, garland: 9 } },
   /** Nişantaşı: a flowing boulevard, wide pavements, plane trees, rounded apartment blocks over bright shop windows. */
   nisantasi: { country: 'tr', name: { tr: 'Nişantaşı', en: 'Nisantasi' }, pts: blocks([[0, 350], [0, -160, 60], [-340, -160, 60], [-340, 20, 150], [-230, 170, 90], [-360, 310, 90], [-230, 450, 60], [-150, 450, 36], [-150, 320, 40], [-56, 320, 40], [-56, 470, 28], [0, 470, 28]], 40),
     sea: 0, walk: 7.5, shato: 90, lots: [], width: [[0, 6.4]],
-    houses: { kinds: [1, 4, 7, 1], floors: (_s, x) => (x < 0.5 ? 4 : 5), tall: 1, block: 0.62, arcade: 0 },
-    street: { parked: 0.15, trees: 1, cafe: 0.4, scooter: 0.1, people: 1.1, garland: 0, smart: true } },
+    houses: { kinds: [1, 4, 7, 1], floors: (_s, x) => (x < 0.5 ? 4 : 5), tall: 1, block: 1, arcade: 0 }, // every front a clean modern block over plate glass
+    street: { parked: 0.15, trees: 1, cafe: 0.08, scooter: 0.1, people: 1.1, garland: 0, smart: true } },
   /** Galata: the old tower over its little square, then one bend after another through close, tall streets. */
   galata: { country: 'tr', name: { tr: 'Galata', en: 'Galata' }, pts: blocks([[0, 330], [0, -140, 50], [160, -280, 70], [360, -220, 70], [420, -40, 60], [290, 40, 32], [440, 110, 32], [290, 180, 32], [440, 250, 32], [290, 320, 32], [260, 420, 60], [0, 420, 40]], 40),
-    sea: 0, walk: 5, lots: [{ what: 'tower', s: 1810, len: 60, side: 1, set: 33 }], width: [[0, 5.6]],
+    sea: 0, walk: 5, lots: [{ what: 'tower', s: 190, len: 60, side: -1, set: 33 }], width: [[0, 5.6]],
     // from a terrace above the quays down to the water, up the zigzag of lanes to the tower and back along the hill
     climb: [[0, 20], [440, 20], [700, 14], [1150, 10], [1640, 40], [1740, 40], [1870, 20], [2045, 20]],
-    // the start terrace stands over the Golden Horn: nothing on its left but a wall and the drop to the water
-    open: [[0, 470, -1, 'drop'], [1880, 1e5, -1, 'drop']], strait: { east: [[-75, -1600], [-75, 1600]], west: [] },
+    // the start is a lane between old houses with the tower ahead; past the tower the terrace opens over the Golden Horn
+    open: [[260, 470, -1, 'drop'], [1880, 1985, -1, 'drop']], strait: { east: [[-75, -1600], [-75, 1600]], west: [[-560, -1600], [-560, 1600]] },
     houses: { kinds: [3, 5, 0, 7, 2, 6, 1, 4], floors: (_s, x) => (x < 0.4 ? 2 : x < 0.85 ? 3 : 4), tall: 1.02, block: 0, arcade: 13 }, // low old houses on the steep lanes
-    street: { parked: 0.08, trees: 0.12, cafe: 0.46, scooter: 0.3, people: 1.5, garland: 19 } },
+    street: { parked: 0.08, trees: 0, cafe: 0.12, scooter: 0.3, people: 1.5, garland: 19, edge: 'kerb' } },
   /** Bağdat Caddesi: the longest and quickest road, wide pavements under plane trees, apartment blocks over the shops. */
   bagdat: { country: 'tr', name: { tr: 'Bağdat Caddesi', en: 'Bagdat Avenue' }, pts: blocks([[0, 500], [0, -600, 70], [300, -600, 70], [340, -420, 220], [395, -180, 300], [335, 70, 300], [390, 330, 260], [330, 600, 80], [0, 600, 70]], 70),
-    sea: 0, walk: 8, lots: [], width: [[0, 9]], // the widest city street: two lanes each way under the plane trees
-    houses: { kinds: [4, 1, 7, 2], floors: (_s, x) => (x < 0.3 ? 6 : x < 0.75 ? 7 : 8), tall: 1, block: 1, arcade: 0 }, // tall blocks of flats from the 1970s on, unlike the old town
-    street: { parked: 0.2, trees: 1, cafe: 0.5, scooter: 0.15, people: 1.3, garland: 0, smart: true } },
+    sea: 0, walk: 12, lots: [], width: [[0, 9]], // the widest city street: two lanes each way under the plane trees
+    houses: { kinds: [4, 1, 7, 2], floors: (_s, x) => (x < 0.45 ? 5 : 6), tall: 1.04, block: 1, arcade: 0, plain: true }, // tall blocks of flats from the 1970s on, unlike the old town
+    street: { parked: 0.2, trees: 1, cafe: 0.5, scooter: 0.15, people: 0.85, garland: 0, smart: true, garden: 3.2 } },
   /** Yıldırım Mahallesi: one long avenue past the mosque square, then right angle after right angle round the blocks of flats, cars on both kerbs, wires overhead.
    *  The corners are rounded wide (55 m): with tighter ones a car left alone, bounced round by the barriers, ran as fast as a careful driver. */
   yildirim: { country: 'tr', name: { tr: 'Yıldırım Mahallesi', en: 'Yildirim Quarter' },

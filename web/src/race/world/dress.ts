@@ -155,13 +155,16 @@ const laundry = (lay: Layout, pick: (s: number) => Pair, houses: House[], every:
   }
 };
 
+/** A clipped privet hedge. */
+const HEDGE = hex(0x3d5a2c);
+
 export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], glow: Glow[], spots: Spot[], wisps: Wisp[], cars: Parked[]): void => {
   const t = lay.t, L = t.length, r = seeded(404), st = lay.place.street, land = lay.place.country, jp = land === 'jp', it = land === 'it', SEA_TO = lay.sea, WALK = lay.walk, kerbs = st.edge === 'kerb', both = (s: number, f: (b: Bag, full: boolean) => void): void => { const p = pick(s); f(p.near, true); f(p.far, false); };
   const twin = (s: number, d: number, rot: number, f: (b: Bag, r: () => number, full: boolean) => void, size = 1): void => { const k = Math.floor(r() * 1e6) + 1; both(s, (b, full) => { const q = seeded(k); q(); q(); b.at(s, d, 0, rot, size); f(b, q, full); }); };
   /** On the widest pavements the planes are grown trees: their crowns reach over the parked cars and out above the road. */
   const grown = st.trees >= 1 && WALK >= 8 ? 1.5 : 1, place = lay.t.place, tall = place === 'bagdat' || place === 'ankara' || place === 'izmir' ? 1.3 : 0, doors = houses.flatMap(h => (h.door === undefined ? [] : [h.door]));
   /** The street tree of the place: stone pines in Rome, date palms along the water of İzmir and Naples (pines inland there), the grown plane elsewhere. */
-  const plant = (s: number, d: number, size = 1, pit = true): void => twin(s, d, 0, (b, q, f) => { if (place === 'izmir' || (place === 'napoli' && s < SEA_TO)) palm(b, q, 0, 0, 8.4 + q() * 1.4, f ? glow : undefined, f ? 1 : 2); else if (place === 'roma' || place === 'napoli') streetPine(b, q, f); else tree(b, q, f, pit); }, size);
+  const plant = (s: number, d: number, size = 1, pit = true): void => twin(s, d, 0, (b, q, f) => { if (place === 'izmir' || (place === 'napoli' && s < SEA_TO)) palm(b, q, 0, 0, 8.4 + q() * 1.4, f ? glow : undefined, f ? 1 : 2); else if (place === 'roma' || place === 'napoli') streetPine(b, q, f); else tree(b, q, f, pit); }, size * (place === 'nisantasi' ? 0.62 : 1)); // Nisantasi's are young trees, kept clipped
   /** A two-wheeler at the kerb: our own scooter, or in Japan mostly a bicycle. Abroad the scooter is the lighter cut: the fine one outweighs a parked car. */
   const wheels = (s: number, d: number, rot: number): void => twin(s, d, rot, (b, q, f) => { const u = b.part(0, KERB, 0), c = Math.floor(q() * SERCE_PAINTS.length); if (jp && c % 3) { u(); bicycle(b, c, f); return; } serce(b, SERCE_PAINTS[c], f && land === 'tr'); u(); });
   /** A car at the kerb; in Italy now and then a scooter has the space instead. */
@@ -190,6 +193,11 @@ export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], g
     if (r() < st.scooter && straight && house) wheels(S(1.6), sd * (H + 0.95), (sd * Math.PI) / 2 + 0.35);
     for (let k = 0; k < 4; k++) { const s = S(r() * 26), b = pick(s).near; b.at(s, 0); litter(b, r, sd * (k % 2 ? H - 0.16 - r() * 0.5 : H + 0.5 + r() * 1.6), k % 2 ? 0.012 : KERB + 0.012, 0); }
     if (!house && SEA_TO && r() < 0.55) { const s = S(12.5), b = pick(s).near; b.at(s, -(H + WALK - 1.2), 0, -Math.PI / 2); for (const y of [0.45, 0.62, 0.8]) b.box(1.8, 0.09, y < 0.5 ? 0.44 : 0.05, 0, KERB + y, y < 0.5 ? 0 : -0.24, { c: WOOD }, 'lrtfk'); for (const x of [-0.75, 0.75]) b.box(0.06, 0.45, 0.42, x, KERB + 0.22, 0, { c: IRON }, 'lrf'); if (r() < 0.7) spots.push({ s: s + 0.4, d: -(H + WALK - 1.12), rot: Math.PI / 2, pose: 'sit', seed: r(), y: 0.02 }); if (r() < 0.6) cat(b, r, 0.55, KERB + 0.5, 0, Math.PI + r()); }
+  }
+  // Front gardens: a clipped hedge along the blocks, broken at the doors and the bends
+  if (st.garden) for (const sd of [1, -1] as const) for (let s = 4; s < L - 4; s += 6.4) {
+    if (!lay.houses(s, sd) || lay.bend(s, 6) > BEND || doors.some(x => Math.abs(x - s) < 4)) continue;
+    const d = sd * (H + WALK - st.garden); both(s, (b, full) => { b.at(s, d); if (full) b.box(5.4, 0.95, 1.2, 0, KERB + 0.47, 0, { c: HEDGE, glow: 0.05 }, 'tfk'); });
   }
   // Shop fronts: tables under umbrellas, planters, crates, balconies with plants, air conditioners
   for (const h of houses) {

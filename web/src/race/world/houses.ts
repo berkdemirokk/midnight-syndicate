@@ -80,14 +80,20 @@ export class Fronts {
 const relief = (): string => `float bump=dot(a-texture2D(day,vU+vec2(0.,.0016)).rgb*mix(vec3(1.),tint,up)*(.70+.6*z.g*z2.r+.12),vec3(.333)); a=max(a*(1.+clamp(bump*2.2,-.35,.35)*(1.-smoothstep(30.,70.,ed))*smoothstep(3.,12.,ed)),0.);
   a*=1.-.26*smoothstep(.55,.82,texture2D(nz,vec2(vF.x*.055+vF.z,y*.006)).g); a*=1.-${hr.rain ? '.45' : '.12'}*(1.-smoothstep(.4,1.7,y+(z2.g-.5)*1.4));`;
 /** By day and at sunset: the delit photograph under the sun and its shadow, and dark panes that carry the sky (at sunset some rooms and the shops are already lit). */
-const sunFront = (): string => `uniform sampler2D day,night; varying vec2 vU,vA; varying vec4 vF; varying vec3 wP; ${HAZE} ${sunGLSL()}
+/** How a quarter weathers the photographed fronts above the shop floor: Beyoglu's tall stone darkened by a century of soot, Galata's old
+ *  render worn to the stone in patches and streaked by the rain. Elsewhere the paint stays as it is. */
+const WEAR: Partial<Record<string, string>> = {
+  beyoglu: '{ float g=dot(a,vec3(.3,.45,.25)); a=mix(a,mix(vec3(g)*vec3(.96,.90,.82),a,.3)*(.6+.12*z.r),up); }',
+  galata: '{ float g=dot(a,vec3(.3,.45,.25)); a=mix(a,mix(vec3(g)*vec3(1.06,.88,.7),a,.2)*(.55+.5*z.b*z2.g),up); a*=1.-.4*up*smoothstep(.5,0.,fract(vF.x*.31+z.r*.6))*smoothstep(1.5,9.,y); }',
+};
+const sunFront = (wear = ''): string => `uniform sampler2D day,night; varying vec2 vU,vA; varying vec4 vF; varying vec3 wP; ${HAZE} ${sunGLSL()}
   vec3 h3(vec3 p){ return fract(sin(vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6))))*43758.5453); }
   void main(){ vec3 a=texture2D(day,vU).rgb,n=texture2D(night,vU).rgb;
     // Same opening in the wall as at night: panes lie behind it, and at its side the stone reveal shows
     vec3 E=cameraPosition-wP; float ed=length(E); E/=ed; vec2 pr=clamp(vec2(dot(E.xz,vA),E.y)/max(abs(dot(E.xz,vec2(-vA.y,vA.x))),.18),-2.2,2.2)*.0354; vec2 deep=vU-pr*mix(smoothstep(.2,.65,abs(dot(E.xz,vec2(-vA.y,vA.x))))*smoothstep(3.,10.,ed),1.,step(.5,vF.w))*mix(.26,.34,step(vF.w,.5)); float m0=smoothstep(.10,.30,n.r); vec3 n1=texture2D(night,deep).rgb; float m1=smoothstep(.10,.30,n1.r),rev=m0*(1.-m1)*(1.-smoothstep(45.,90.,ed)); n=mix(n,n1,m0*m1);
     float lu=fract(vU.x*4.)*3.,v=fract(vU.y*2.),y=vF.y,fl=floor(vF.w+.5),up=step(.5,fl); vec3 r=h3(vec3(floor(vF.z*977.),floor(lu),fl)),hs=h3(vec3(floor(vF.z*977.),3.,8.));
     vec3 tint=mix(vec3(1.),mix(mix(vec3(1.12,.98,.80),vec3(.82,.95,.98),hs.x),vec3(1.08,.80,.70),step(.7,hs.y)),.65)*(.78+.4*hs.z);
-    vec4 z=texture2D(nz,vec2(vF.x*.045+vF.z,y*.013)),z2=texture2D(nz,vec2(vF.x*.021,y*.05+vF.z)); a*=mix(vec3(1.),tint,up)*(.70+.6*z.g*z2.r+.12); a*=1.-.35*smoothstep(1.4,.1,y); ${relief()} a=mix(a,vec3(.34,.30,.25)*tint,rev*.8);
+    vec4 z=texture2D(nz,vec2(vF.x*.045+vF.z,y*.013)),z2=texture2D(nz,vec2(vF.x*.021,y*.05+vF.z)); a*=mix(vec3(1.),tint,up)*(.70+.6*z.g*z2.r+.12); a*=1.-.35*smoothstep(1.4,.1,y); ${relief()} ${wear} a=mix(a,vec3(.34,.30,.25)*tint,rev*.8);
     vec3 N=normalize(cross(dFdx(wP),dFdy(wP))); if(dot(N,E)<0.) N=-N;
     float lit=sunLit(wP+N*.7);
     // The awning over the shop floor throws its shadow down the window, deeper the higher the sun stands
@@ -108,14 +114,14 @@ export const frontMaterial = (lay: Layout): THREE.ShaderMaterial => {
   const blank = new THREE.DataTexture(new Uint8Array([20, 18, 16, 255]), 1, 1); blank.needsUpdate = true;
   const m = new THREE.ShaderMaterial({ uniforms: { day: { value: blank }, night: { value: blank }, nz: { value: noise }, uT: time, shMap, shBox }, side: THREE.DoubleSide,
     vertexShader: `attribute vec4 f4; attribute vec3 ax; float hlLev=0.; varying vec2 vU,vA; varying vec4 vF; varying vec3 wP; void main(){ hlLev=ax.z; vU=uv; vA=ax.xy; vF=f4; vec4 w=modelMatrix*vec4(position,1.); wP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
-    fragmentShader: hr.sun ? sunFront() : `uniform sampler2D day,night; uniform float uT; varying vec2 vU,vA; varying vec4 vF; varying vec3 wP; ${HAZE} ${lampGLSL(lay)}
+    fragmentShader: hr.sun ? sunFront(WEAR[lay.t.place]) : `uniform sampler2D day,night; uniform float uT; varying vec2 vU,vA; varying vec4 vF; varying vec3 wP; ${HAZE} ${lampGLSL(lay)}
       vec3 h3(vec3 p){ return fract(sin(vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6))))*43758.5453); }
       void main(){ vec3 a=texture2D(day,vU).rgb,n=texture2D(night,vU).rgb;
         // Panes lie behind the wall: follow the view line into the opening, and where it meets the side of the opening show stone
         vec3 E=cameraPosition-wP; float ed=length(E); E/=ed; vec2 pr=clamp(vec2(dot(E.xz,vA),E.y)/max(abs(dot(E.xz,vec2(-vA.y,vA.x))),.18),-2.2,2.2)*vec2(.0354,.0354); float ground=step(vF.w,.5); vec2 deep=vU-pr*mix(smoothstep(.2,.65,abs(dot(E.xz,vec2(-vA.y,vA.x))))*smoothstep(3.,10.,ed),1.,step(.5,vF.w))*mix(.26,.34,ground); float m0=smoothstep(.10,.30,n.r); vec3 n1=texture2D(night,deep).rgb; float m1=smoothstep(.10,.30,n1.r),rev=m0*(1.-m1)*(1.-smoothstep(45.,90.,ed)); n=mix(n,n1,m0*m1); float lu=fract(vU.x*4.)*3.,v=fract(vU.y*2.),y=vF.y,fl=floor(vF.w+.5),up=step(.5,fl); vec3 r=h3(vec3(floor(vF.z*977.),floor(lu),fl)),hs=h3(vec3(floor(vF.z*977.),3.,8.));
         // House colour: each front is repainted within the range of old Istanbul plaster
         vec3 tint=mix(vec3(1.),mix(mix(vec3(1.12,.98,.80),vec3(.82,.95,.98),hs.x),vec3(1.08,.80,.70),step(.7,hs.y)),.65)*(.78+.4*hs.z);
-        vec4 z=texture2D(nz,vec2(vF.x*.045+vF.z,y*.013)),z2=texture2D(nz,vec2(vF.x*.021,y*.05+vF.z)); a*=mix(vec3(1.),tint,up)*(.70+.6*z.g*z2.r+.12); a*=1.-.35*smoothstep(1.4,.1,y); ${relief()}
+        vec4 z=texture2D(nz,vec2(vF.x*.045+vF.z,y*.013)),z2=texture2D(nz,vec2(vF.x*.021,y*.05+vF.z)); a*=mix(vec3(1.),tint,up)*(.70+.6*z.g*z2.r+.12); a*=1.-.35*smoothstep(1.4,.1,y); ${relief()} ${WEAR[lay.t.place] ?? ''}
         // Lamps, shop light thrown up from the pavement, and uplights on some cornices
         float rh=vF.x,own=lampWall(rh,6.,y,4.4)+lampWall(rh,${(6 + lay.sp / 2).toFixed(4)},y,4.4); own*=.5; vec3 L=vec3(.040,.050,.098)*(.7+.03*y)+LAMP*(own*.62+.030)+vec3(1.,.62,.30)*.12*exp(-max(y-1.,0.)*.38);
         float upl=step(.62,vF.z)*up; float lobe=.35+.65*pow(.5+.5*cos(lu*6.2832),2.); L+=vec3(1.,.70,.40)*upl*lobe*.85*exp(-(y-5.)*.24);
@@ -135,8 +141,6 @@ const CORNER: [string, string, string][] = [['BAKKAL', '#f2ece0', '#b3121c'], ['
 export const ROUTE = sign(0, 3);
 const SHATO = sign(0, 0), PASAJ = [sign(1, 0), sign(0, 1)], LUXE = [sign(1, 1), sign(0, 2), sign(1, 2)];
 /** Shops of an apartment block, in the order they follow each other along the street. room: a drawn room with figures in the window; photo: a photographed front. */
-/** The quarter's shops under the flats: grocers first, then the baker, the simit seller, the chemist and the tea house. */
-const AWNING = [0xd8542a, 0x2c5440, 0xe4d8bc, 0x2a3c68, 0x8a2430].map(hex);
 const LOCAL: { photo: number; names: Cell[] }[] = [{ photo: 2, names: [corner(0)] }, { photo: 6, names: [corner(1)] }, { photo: 1, names: [corner(0), SIGN[8]] }, { photo: 3, names: [SIGN[14]] }, { photo: 5, names: [SIGN[15], corner(0)] }, { photo: 0, names: [SIGN[6]] }];
 const TRADES: { room?: number; photo?: number; names: Cell[] }[] = [{ room: 0, names: LUXE }, { photo: 2, names: [sign(0, 6), SIGN[2]] }, { room: 1, names: [sign(1, 3), SIGN[13]] }, { photo: 6, names: [sign(1, 5), SIGN[1]] }, { room: 0, names: [sign(0, 5), SIGN[10]] }, { photo: 1, names: [SIGN[4], SIGN[11]] }, { room: 2, names: [sign(0, 4), SIGN[3]] }, { photo: 3, names: [SIGN[12]] }];
 export const signs = (c: CanvasRenderingContext2D): void => { plates(c, 'tr'); c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -224,6 +228,8 @@ const shelf = (b: Bag, P: [number, number][], Q: [number, number][], y: number, 
 /** A flat piece on the wall between two points of a plan: u0..u1 along the segment, lifted off the wall by o. */
 const pane = (b: Bag, a: [number, number], c: [number, number], u0: number, u1: number, y0: number, y1: number, k: Look, o = 0.04): void => { const dx = c[0] - a[0], dz = c[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l, p = (u: number, y: number): RGB => [a[0] + dx * u + nx * o, y, a[1] + dz * u + nz * o]; b.quad(p(u0, y0), p(u1, y0), p(u1, y1), p(u0, y1), k); };
 
+/** Nisantasi's renders: white, ivory and pale grey, kept clean. */
+const WHITE = [0xf2efe8, 0xe8e4da, 0xdcdcd8, 0xefe6d6, 0xe2ddd2].map(hex);
 const CREAM = [0xd9cbb0, 0xb9aa98, 0xe6e0d4, 0xc3a27c, 0xd2c0a8, 0x9ea598, 0xb88e7c, 0xa9adb4].map(hex);
 /** Paint of the later flats: pale yellow, salmon, sage, a washed blue, beige, off-white, ochre, a dusty pink. */
 const PAINT = [0xd8c48e, 0xc8957a, 0xaebb98, 0x9eadb8, 0xd0c2a4, 0xdcd5c6, 0xc49c62, 0xc0a0a0, 0xe6e1d3, 0x9cb8a4, 0xd9a888, 0xb3aea6, 0xe0bf6a, 0x8ea6bc].map(hex);
@@ -242,7 +248,7 @@ const block = (b: Bag, h: House, photo: Fronts): void => {
   // A quarter's flats differ from one another by a second hand of dice, so the rest of each block stays as it was: a rounded corner where the
   // street bends round it, open ribbon balconies, balconies here and there, or stacked glazed ones; paint, trim, windows and shutters
   const plain = !!b.lay.place.houses.plain, v = seeded(5 + h.i * 37), corner = plain && b.lay.curve(h.s) * h.side > 0.012 && v() < 0.55;
-  const r = seeded(17 + h.i * 71), w = h.w / 2 - 0.05, R = plain ? (corner ? 2.2 + r() * 1.3 : 0 * r()) : 0.9 + r() * 1.8, pick = Math.floor(r() * 3), style = plain ? (corner ? 0 : [0, 1, 2, 3, 3][Math.floor(v() * 5)]) : pick, wall = round(w, DEPTH, R), slab = round(w + 0.04, 0.4, R + 0.2).map(([x, z]): [number, number] => [x, z + 0.55]), inner = round(w, 0.4, R), cream = (plain ? PAINT : CREAM)[(h.i * 3 + Math.floor(r() * 3)) % (plain ? PAINT : CREAM).length], g = KERB + 4.6, fl = (3.0 + r() * 0.55) * h.tall, floors = Math.max(plain ? 3 : 1, h.floors + Math.floor(r() * 2.3) - 1), bays = Math.max(3, Math.round((h.w - 2 * R) / (1.9 + r() * 0.8)));
+  const r = seeded(17 + h.i * 71), w = h.w / 2 - 0.05, R = plain ? (corner ? 2.2 + r() * 1.3 : 0 * r()) : 0.9 + r() * 1.8, pick = Math.floor(r() * 3), style = plain ? (corner ? 0 : [0, 1, 2, 3, 3][Math.floor(v() * 5)]) : pick, wall = round(w, DEPTH, R), slab = round(w + 0.04, 0.4, R + 0.2).map(([x, z]): [number, number] => [x, z + 0.55]), inner = round(w, 0.4, R), paints = plain ? PAINT : b.lay.t.place === 'nisantasi' ? WHITE : CREAM, cream = paints[(h.i * 3 + Math.floor(r() * 3)) % paints.length], g = KERB + 4.6, fl = (3.0 + r() * 0.55) * h.tall, floors = Math.max(plain ? 3 : 1, h.floors + Math.floor(r() * 2.3) - 1), bays = Math.max(3, Math.round((h.w - 2 * R) / (1.9 + r() * 0.8)));
   const trim = plain && v() < 0.5 ? (v() < 0.6 ? TRIM : mul(cream, 0.78)) : cream, wf = plain ? 0.52 + v() * 0.22 : 0.6, wtop = plain ? 0.38 + v() * 0.3 : 0.55, blinds = plain ? v() * 0.45 : 0, clad = plain && v() < 0.35;
   b.stand(h.x, h.z, h.turn, h.s, h.d);
   // Ground floor: polished dark stone cut open for one or two shops, each with its own window, name and trade
@@ -250,10 +256,7 @@ const block = (b: Bag, h: House, photo: Fronts): void => {
   ring(b, wall.slice(0, 5), KERB, g, stone); ring(b, wall.slice(5), KERB, g, stone); b.quad([-F, y1, 0], [F, y1, 0], [F, g, 0], [-F, g, 0], stone);
   if (plain) local(b, h, photo, F, y1, g, stone, r);
   else for (let k = 0; k < units; k++) { const n = h.i * 2 + k, t = TRADES[n % TRADES.length], x0 = -F + k * U + 0.22, x1 = x0 + U - 0.44, sw = Math.min(U * 0.72, 4), name = t.names[(n >> 3) % t.names.length], sh = (sw * 44) / 252 * (name[2] - name[0] > 0.2 ? 0.72 : 1), m = (x0 + x1) / 2;
-    // Nişantaşı's fronts: domed canvas awnings, one colour to a building
-    if (b.lay.t.place === 'nisantasi') { const k: Look = { c: AWNING[(h.i * 3) % AWNING.length], glow: 0.42 }, dome: [number, number][] = [[y1 + 0.12, 0.03], [y1 + 0.02, 0.55], [y1 - 0.24, 0.88], [y1 - 0.6, 1]];
-      for (let j = 1; j < dome.length; j++) { const [ya, za] = dome[j - 1], [yb, zb] = dome[j]; b.quad([x0, yb, zb], [x1, yb, zb], [x1, ya, za], [x0, ya, za], { ...k, c: mul(k.c, 1.1 - j * 0.12) }); b.tri([x1, y1 - 0.6, 0.03], [x1, yb, zb], [x1, ya, za], { ...k, c: mul(k.c, 0.7) }); b.tri([x0, y1 - 0.6, 0.03], [x0, ya, za], [x0, yb, zb], { ...k, c: mul(k.c, 0.7) }); }
-      b.quad([x0, y1 - 0.78, 1], [x1, y1 - 0.78, 1], [x1, y1 - 0.6, 1], [x0, y1 - 0.6, 1], { ...k, sway: 0.04, hang: 'v' }); }
+    // Nisantasi's fronts carry no awnings: plate glass under a clean render (rebuilt Dec 31)
     for (const [a, c] of [[x0 - 0.22, x0], [x1, x1 + 0.22]]) b.quad([a, KERB, 0], [c, KERB, 0], [c, y1, 0], [a, y1, 0], stone); b.quad([m - sw / 2, g - 0.72 - sh / 2, 0.08], [m + sw / 2, g - 0.72 - sh / 2, 0.08], [m + sw / 2, g - 0.72 + sh / 2, 0.08], [m - sw / 2, g - 0.72 + sh / 2, 0.08], { c: [1, 0.92, 0.8], cell: name, glow: 1.1 });
     if (t.photo !== undefined) { photo.shop(h, t.photo, x0, x1, KERB, y1); continue; }
     // The room lies a metre behind the glass, so it slides past its frame as you drive by
