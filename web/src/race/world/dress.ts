@@ -156,7 +156,7 @@ const laundry = (lay: Layout, pick: (s: number) => Pair, houses: House[], every:
 };
 
 /** A clipped privet hedge. */
-const HEDGE = hex(0x3d5a2c);
+const FLAG: [number, number, number] = [0.78, 0.06, 0.08], HEDGE = hex(0x3d5a2c), LAWN = hex(0x4f7334), PATH = hex(0xb8ab92), MARBLE = hex(0xe2dccd);
 
 export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], glow: Glow[], spots: Spot[], wisps: Wisp[], cars: Parked[]): void => {
   const t = lay.t, L = t.length, r = seeded(404), st = lay.place.street, land = lay.place.country, jp = land === 'jp', it = land === 'it', SEA_TO = lay.sea, WALK = lay.walk, kerbs = st.edge === 'kerb', both = (s: number, f: (b: Bag, full: boolean) => void): void => { const p = pick(s); f(p.near, true); f(p.far, false); };
@@ -169,7 +169,7 @@ export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], g
   const wheels = (s: number, d: number, rot: number): void => twin(s, d, rot, (b, q, f) => { const u = b.part(0, KERB, 0), c = Math.floor(q() * SERCE_PAINTS.length); if (jp && c % 3) { u(); bicycle(b, c, f); return; } serce(b, SERCE_PAINTS[c], f && land === 'tr'); u(); });
   /** A car at the kerb; in Italy now and then a scooter has the space instead. */
   const park = (s: number, sd: number): void => { const seed = Math.floor(r() * 1e6) + 1; if (it && seed % 5 === 0) for (const o of [-0.7, 0.7]) wheels(s + o, sd * (H + 1.05), (sd * Math.PI) / 2 + 0.3); else cars.push({ s, d: sd * (H + 1.42), rot: sd > 0 ? 0 : Math.PI, seed, smart: st.smart }); };
-  for (let i = 0; i < lay.count; i++) for (const [o, sd] of [[6, -1], [6 + lay.sp / 2, 1]] as const) { const s = o + i * lay.sp; if (lay.bridge(s) || st.wild) continue; if (st.wires || tall) { const k = tall || 1; both(s % L, (b, full) => { b.at(s, sd * LAMP_D, 0, 0, k); streetLight(b, full, sd, jp); }); const p = t.at(s, sd * (LAMP_D - 1.42 * k)); glow.push({ p: new THREE.Vector3(p.x, (KERB + 6.08) * k, p.z), c: jp ? [1.7, 1.4, 1] : [2, 1.08, 0.42], size: 3.2, fx: (i * 2 + (sd > 0 ? 1 : 0)) % 23 === 9 ? [-1, (i * 0.37) % 1] : undefined }); const f = t.at(s, sd * LAMP_D); wisps.push({ p: new THREE.Vector3(f.x, -0.12, f.z), kind: 'cone' }); continue; }
+  for (let i = 0; i < lay.count; i++) for (const [o, sd] of [[6, -1], [6 + lay.sp / 2, 1]] as const) { const s = o + i * lay.sp; if (lay.bridge(s) || st.wild) continue; if (st.wires || tall) { const k = tall || 1; both(s % L, (b, full) => { b.at(s, sd * LAMP_D, 0, 0, k); streetLight(b, full, sd, jp); if (place === 'ankara' && i % 2 === 0) { b.box(0.05, 1.25, 0.05, 0, 6.6, 0.12, { c: [0.8, 0.8, 0.78] }, 'lrfk'); b.box(0.02, 0.9, 1.3, 0, 6.75, 0.8, { c: FLAG, glow: 0.1 }, 'lr'); } /* the boulevard's flags, every other lamp */ }); const p = t.at(s, sd * (LAMP_D - 1.42 * k)); glow.push({ p: new THREE.Vector3(p.x, (KERB + 6.08) * k, p.z), c: jp ? [1.7, 1.4, 1] : [2, 1.08, 0.42], size: 3.2, fx: (i * 2 + (sd > 0 ? 1 : 0)) % 23 === 9 ? [-1, (i * 0.37) % 1] : undefined }); const f = t.at(s, sd * LAMP_D); wisps.push({ p: new THREE.Vector3(f.x, -0.12, f.z), kind: 'cone' }); continue; }
     both(s % L, (b, full) => { b.at(s, sd * LAMP_D); if (land === 'tr') lamp(b, full); else lantern(b, full, sd, jp); }); const y = KERB, p = t.at(s, sd * LAMP_D); glow.push({ p: new THREE.Vector3(p.x, y + 5.12, p.z), c: [1.9, 1.1, 0.5], size: 3.0, fx: (i * 2 + (sd > 0 ? 1 : 0)) % 19 === 7 ? [-1, (i * 0.37) % 1] : undefined }); wisps.push({ p: new THREE.Vector3(p.x, -0.12, p.z), kind: 'cone' }); /* foot under the ground: its very edge draws black dashes */ for (const e of land === 'tr' ? [-0.82, 0.82] : []) { const g = t.at(s, sd * LAMP_D + e); glow.push({ p: new THREE.Vector3(g.x, y + 4.12, g.z), c: [1.2, 0.72, 0.34], size: 1.1 }); } }
   // Pavement slots between two lamps, chosen by how straight the road is: parked cars never stand where the chase camera swings out
   for (let i = 0; i < lay.count * 2; i++) for (const sd of [1, -1]) {
@@ -177,7 +177,7 @@ export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], g
     // Rome and Naples keep their avenue trees close; İzmir's palms stand on the city side of the quay road only
     // Como's lake front: an avenue of limes along the water, the promenade under them
     if (place === 'como' && sd < 0 && S(13) < SEA_TO && !lay.bridge(S(13))) for (const o of [4, 17]) plant(S(o), sd * (H + 1.6), 1.15);
-    const trees = place === 'roma' || place === 'napoli' ? Math.max(st.trees, 0.7) : place === 'izmir' && sd > 0 && S(13) < SEA_TO ? 0.45 : st.trees;
+    const trees = place === 'roma' || place === 'napoli' ? Math.max(st.trees, 0.7) : place === 'izmir' ? (S(13) < SEA_TO ? (sd > 0 ? 0.45 : 0) : 0.5) : st.trees; // and palms on through the town: the city of palms
     // In a residential quarter the kerbs of the block streets are lined too, behind the bollards; gaps where the bend begins and ends and at the doors
     if (kerbs && !straight && house) { const parked = !!st.parked && r() < Math.min(0.85, st.parked + 0.15); /* a lane too narrow to park in stays clear */ let n = 0;
       if (parked) for (let k = 0; k < 4; k++) { const q = S(4.5 + k * 5.6 + r() * 0.4); /* bumper to bumper, as a quarter parks */ if ((Math.abs(lay.curve(q - 4)) < BEND) !== (Math.abs(lay.curve(q + 4)) < BEND) || doors.some(x => Math.abs(x - q) < 3.2) || r() < 0.1) continue; park(q, sd); n++; }
@@ -195,6 +195,15 @@ export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], g
     if (r() < st.scooter && straight && house) wheels(S(1.6), sd * (H + 0.95), (sd * Math.PI) / 2 + 0.35);
     for (let k = 0; k < 4; k++) { const s = S(r() * 26), b = pick(s).near; b.at(s, 0); litter(b, r, sd * (k % 2 ? H - 0.16 - r() * 0.5 : H + 0.5 + r() * 1.6), k % 2 ? 0.012 : KERB + 0.012, 0); }
     if (!house && SEA_TO && r() < 0.55) { const s = S(12.5), b = pick(s).near; b.at(s, -(H + WALK - 1.2), 0, -Math.PI / 2); for (const y of [0.45, 0.62, 0.8]) b.box(1.8, 0.09, y < 0.5 ? 0.44 : 0.05, 0, KERB + y, y < 0.5 ? 0 : -0.24, { c: WOOD }, 'lrtfk'); for (const x of [-0.75, 0.75]) b.box(0.06, 0.45, 0.42, x, KERB + 0.22, 0, { c: IRON }, 'lrf'); if (r() < 0.7) spots.push({ s: s + 0.4, d: -(H + WALK - 1.12), rot: Math.PI / 2, pose: 'sit', seed: r(), y: 0.02 }); if (r() < 0.6) cat(b, r, 0.55, KERB + 0.5, 0, Math.PI + r()); }
+  }
+  // Parks: a stretch the place leaves open for one, back from the pavement: a lawn crossed by a gravel path, trees in loose rows, a bench or two.
+  // In Rome the park is the old ruins: fallen and standing columns of a temple among the pines.
+  for (const [a, b, sd, what] of lay.place.open ?? []) if (what === 'park') for (let s = a + 3; s < b - 3; s += 10.5) {
+    if (lay.bridge(s)) continue;
+    both(s, (bg, full) => { bg.at(s, sd * (H + WALK + 15)); bg.box(30, 0.1, 10.7, 0, KERB * 0.6, 0, { c: LAWN, glow: 0.04 }, 't'); if (full) bg.box(2.2, 0.12, 10.7, 0, KERB * 0.6 + 0.01, 0, { c: PATH }, 't'); });
+    for (const row of [3.2, 9.5, 21, 27.5]) if (r() < (place === 'roma' ? 0.45 : 0.75)) plant(s + (r() - 0.5) * 5, sd * (H + WALK + row + r() * 1.6), 0.95 + r() * 0.45, false);
+    if (r() < 0.35) { const q = s + 2, bb = pick(q).near; bb.at(q, sd * (H + WALK + 1.1), 0, (-sd * Math.PI) / 2); for (const y of [0.45, 0.62, 0.8]) bb.box(1.8, 0.09, y < 0.5 ? 0.44 : 0.05, 0, KERB + y, y < 0.5 ? 0 : -0.24, { c: WOOD }, 'lrtfk'); }
+    if (place === 'roma') for (let k = 0; k < 3; k++) if (r() < 0.7) { const q = s + k * 3.5, up = r() < 0.6, hgt = up ? 3 + r() * 5.5 : 0.9; both(q, (bg, full) => { bg.at(q, sd * (H + WALK + 12 + (k % 2) * 6), 0, up ? 0 : r() * 3); if (up) { bg.box(0.95, hgt, 0.95, 0, KERB + hgt / 2, 0, { c: MARBLE, glow: 0.05 }, full ? 'lrtfk' : 'lrfk'); if (hgt > 7) bg.box(1.4, 0.5, 1.4, 0, KERB + hgt + 0.25, 0, { c: MARBLE }, 'lrtfk'); } else if (full) bg.box(4.2, 0.9, 0.9, 0, KERB + 0.45, 0, { c: MARBLE }, 'lrtfk'); }); }
   }
   // Front gardens: a clipped hedge along the blocks, broken at the doors and the bends
   if (st.garden) for (const sd of [1, -1] as const) for (let s = 4; s < L - 4; s += 6.4) {

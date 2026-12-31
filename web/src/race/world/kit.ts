@@ -49,7 +49,7 @@ export class Layout {
   bridge(s: number): boolean { const L = this.t.length, q = ((s % L) + L) % L; return this.open(q, 1) === 'water' && this.open(q, -1) === 'water'; }
   /** The pavement's width at s: the place's own, narrowed to a ledge over a bridge (eased in over 24 m either end). */
   ledge(s: number): number { let k = 0; for (let o = -24; o <= 24; o += 6) k = Math.max(k, this.bridge(s + o) ? 1 - Math.abs(o) / 30 : 0); return this.walk + (1.4 - this.walk) * Math.min(1, k * 1.25); }
-  open(s: number, side: number): 'water' | 'drop' | 'forest' | 'rock' | undefined { for (const [a, b, sd, what] of this.place.open ?? []) if (sd === Math.sign(side) && s > a && s < b) return what; return undefined; }
+  open(s: number, side: number): 'water' | 'drop' | 'forest' | 'rock' | 'park' | undefined { for (const [a, b, sd, what] of this.place.open ?? []) if (sd === Math.sign(side) && s > a && s < b) return what; return undefined; }
   /** Light arriving at a point: night sky, the six nearest lamps, shop windows on that side. */
   light(x: number, y: number, z: number, nx: number, ny: number, nz: number, s: number, d: number, out: number[]): void {
     const sky = 0.55 + 0.45 * ny; let r = 0.036 * sky + 0.030, g = 0.043 * sky + 0.022, b = 0.080 * sky + 0.022;
