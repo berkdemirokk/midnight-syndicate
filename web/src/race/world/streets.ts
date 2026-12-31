@@ -4,7 +4,7 @@
  *  Galata: old masonry houses, a stone ground floor, brick or plaster above, and stone stairs climbing between them; Bagdat: blocks of flats set
  *  back behind their gardens, a balcony band on every floor; Yildirim: one- and two-storey houses with tiled roofs behind garden walls.
  *  Origin at the middle of the front, +z towards the street, -z into the block (Bag.stand). All our own, nobody's building. */
-import { BRICK, CONCRETE, LOUVRE, PANE, ROOM, TILES } from './atlas';
+import { BRICK, CONCRETE, LOUVRE, TILES } from './atlas';
 import type { House } from './houses';
 import { KERB, hex, mul, seeded, type Bag, type Look } from './kit';
 import { hr } from './hour';
@@ -12,11 +12,11 @@ import { hr } from './hour';
 export type Style = 'napoli' | 'como' | 'roma' | 'glass' | 'galata' | 'bagdat' | 'yildirim';
 
 const PAINT: Record<Style, number[]> = {
-  napoli: [0xb8a070, 0x9c9282, 0xc8b484, 0xa4a094, 0xb4a890, 0x8c8678, 0xc0ac7c, 0xd0c098], // tufa yellows and soot greys, no red: that is Rome's
+  napoli: [0xd8b878, 0xc8a464, 0xe0c488, 0xbfa070, 0xd4b47c, 0xcaa86a, 0xb8b0a0, 0xe2cc94], // tufa yellow, one grey in eight; no red: that is Rome's
   como: [0xf0d494, 0xf2e6c8, 0xeeb48a, 0xf0c8b8, 0xe0dcc0, 0xe8a878, 0xf6ecd8, 0xe6cc8e],
   roma: [0xc8704a, 0xd88a5a, 0xb85e3e, 0xe0a070, 0xcc7c50, 0xd49a62, 0xb4643f, 0xe2b07a],
   glass: [0xe8ecee, 0xd8dde2, 0xf2f2ee, 0xc8d0d8],
-  galata: [0xd8c4a0, 0xc8a888, 0xe0d0b4, 0xb89878, 0xd0b898, 0xc0a07c],
+  galata: [0xe6d8c4, 0xc9bcae, 0xd8a894, 0xb8c0b4, 0xe8c8a0, 0xd0b8b8], // cream, stone grey, old rose, sage: Pera's faded fronts
   bagdat: [0xf0ece2, 0xe6dcc8, 0xd8c8b0, 0xece6dc, 0xc8b8a0],
   yildirim: [0xf0e8d8, 0xe8c8b0, 0xdde6d2, 0xf0e0b0, 0xe2e2e2, 0xe8d0c8],
 };
@@ -31,7 +31,8 @@ export const townhouse = (b: Bag, h: House, style: Style): void => {
   const F = (x0: number, x1: number, y0: number, y1: number, z: number, k: Look): void => b.quad([x0, y0, z + back], [x1, y0, z + back], [x1, y1, z + back], [x0, y1, z + back], k);
   const sides = (y0: number, y1: number, k: Look): void => { b.quad([w, y0, back], [w, y0, back - D], [w, y1, back - D], [w, y1, back], k); b.quad([-w, y0, back - D], [-w, y0, back], [-w, y1, back], [-w, y1, back - D], k); };
   const flat = (y: number, k: Look): void => b.quad([-w, y, back], [w, y, back], [w, y, back - D], [-w, y, back - D], k);
-  const pane = (x0: number, x1: number, y0: number, y1: number, z: number, lit: boolean): void => F(x0, x1, y0, y1, z, lit ? { c: r() < 0.85 ? [1, 0.78, 0.5] : [0.75, 0.84, 1], cell: PANE[0], glow: 0.45 + r() * 0.5 } : { c: [1, 1, 1], cell: PANE[1], glow: 0.16, gloss: 0.9 });
+  /** A pane: dark glass with the sky a little lighter at its top, or a lit room at night. Plain colours: the atlas panes, stretched to these sizes, broke up into patches. */
+  const pane = (x0: number, x1: number, y0: number, y1: number, z: number, lit: boolean): void => { if (lit) { F(x0, x1, y0, y1, z, { c: r() < 0.85 ? [1, 0.78, 0.5] : [0.75, 0.84, 1], glow: 0.55 + r() * 0.4 }); return; } const g = 0.16 + r() * 0.05, m = y0 + (y1 - y0) * 0.62; F(x0, x1, y0, m, z, { c: [g, g + 0.03, g + 0.06], gloss: 0.9 }); F(x0, x1, m, y1, z, { c: [g + 0.1, g + 0.15, g + 0.21], gloss: 0.9 }); };
   /** A hipped roof of tiles over the walls, its eaves reaching e out. */
   const hip = (top: number, rise: number, e: number): void => {
     const t: Look = { c: style === 'yildirim' ? [0.95, 0.72, 0.62] : [1, 1, 1], cell: TILES }, zf = back + e, zb = back - D - e, zm = back - D / 2, x = w + e, inset = Math.min(w * 0.6, D / 2);
@@ -41,7 +42,7 @@ export const townhouse = (b: Bag, h: House, style: Style): void => {
   };
   /** A garden wall at the pavement with a gate, a few dark shrubs behind it. */
   const garden = (hgt: number, stone: boolean): void => {
-    const k: Look = stone ? { c: hex(0xa89c88), cell: CONCRETE } : { c: mul(paint, 0.92), cell: CONCRETE }, gate = (r() - 0.5) * w;
+    const k: Look = stone ? { c: hex(0xa89c88), cell: CONCRETE } : { c: mul(paint, 0.92) }, gate = (r() - 0.5) * w;
     for (const [x0, x1] of [[-w - 0.4, gate - 0.8], [gate + 0.8, w + 0.4]]) if (x1 > x0) { b.box(x1 - x0, hgt, 0.35, (x0 + x1) / 2, KERB + hgt / 2, -0.3, k, 'lrtf'); b.box(x1 - x0 + 0.1, 0.08, 0.45, (x0 + x1) / 2, KERB + hgt + 0.04, -0.3, { c: mul(k.c, 0.8) }, 'tf'); }
     b.box(1.5, 1.6, 0.06, gate, KERB + 0.8, -0.32, { c: hex(0x2a2a2a) }, 'f');
     for (let x = -w + 1; x < w - 1; x += 2.4 + r() * 2) if (Math.abs(x - gate) > 1.4) { const s = 1.1 + r() * 1.4; b.box(s, s * 1.1, s, x, KERB + hgt + s * 0.3, -1.6 - r() * 1.5, { c: mul(GREENS[Math.floor(r() * 3)], 0.8 + r() * 0.4), leaf: true }, 'lrtf'); }
@@ -52,16 +53,18 @@ export const townhouse = (b: Bag, h: House, style: Style): void => {
 
   const floors = Math.max(1, h.floors), fl = (style === 'glass' ? 3.25 : style === 'bagdat' ? 3 : style === 'yildirim' ? 3 : style === 'roma' ? 3.7 : 3.4) * h.tall;
   const g = style === 'glass' ? 4.6 : style === 'napoli' ? 4.1 : style === 'roma' ? 4.4 : style === 'galata' ? 3.8 : style === 'bagdat' ? 3.2 : 3, yb = KERB + g, top = yb + floors * fl;
-  h.top = top; const wall: Look = { c: paint, cell: CONCRETE }, side: Look = { c: mul(paint, 0.9), cell: CONCRETE };
+  h.top = top; const wall: Look = { c: paint }, side: Look = { c: mul(paint, 0.88) }; // clean plaster or paint, no grime: the old shared walls were one dirty brown
 
   // ---- the street floor
   if (style === 'glass' || style === 'roma' || style === 'napoli' || style === 'galata') {
-    const stone: Look = style === 'roma' ? { c: hex(0xd8ccb0), cell: CONCRETE } : style === 'napoli' ? { c: hex(0x5c5d63), cell: CONCRETE } : style === 'galata' ? { c: hex(0x8a7a66), cell: CONCRETE } : { c: hex(0x3a3e44) };
-    F(-w, w, KERB, yb, 0, stone); if (style !== 'glass') for (let y = KERB + 0.6; y < yb - 0.2; y += 0.6) F(-w, w, y, y + 0.04, 0.01, { c: mul(stone.c, 0.6) });
+    const stone: Look = style === 'roma' ? { c: hex(0xd8ccb0), cell: CONCRETE } : style === 'napoli' ? { c: hex(0x7a7a80) } : style === 'galata' ? { c: hex(0xa8987e) } : { c: hex(0x3a3e44) };
+    F(-w, w, KERB, yb, 0, stone); if (style !== 'glass') for (let y = KERB + 0.6; y < yb - 0.2; y += 0.6) F(-w, w, y, y + 0.04, 0.01, { c: mul(stone.c, 0.8) }); // the joints of the stone courses
     const n = Math.max(1, Math.round(h.w / (style === 'glass' ? 5 : 3.4))), U = h.w / n, door = Math.floor(r() * n); h.door = h.s - h.side * (-w + (door + 0.5) * U);
     for (let i = 0; i < n; i++) { const x = -w + (i + 0.5) * U, hw = U / 2 - (style === 'glass' ? 0.15 : 0.45), y1 = KERB + (style === 'glass' ? g - 0.6 : 3.1);
       if (i === door) { F(x - 0.75, x + 0.75, KERB, KERB + 2.6, 0.03, DARK); continue; }
-      F(x - hw, x + hw, KERB + (style === 'glass' ? 0.1 : 0.5), y1, 0.03, { c: [1, 0.9, 0.74], cell: ROOM[(h.i + i) % 3], glow: on ? 1 : 0.55 });
+      const y0 = KERB + (style === 'glass' ? 0.1 : 0.5); F(x - hw - 0.12, x + hw + 0.12, y0 - 0.12, y1 + 0.12, 0.02, { c: hex(0x2c2a28) }); // the shop window: a dark frame, the lit shop behind its glass, a lighter band of shelves
+      F(x - hw, x + hw, y0, y1, 0.03, { c: [0.92, 0.84, 0.68], glow: on ? 0.95 : 0.42 }); F(x - hw, x + hw, y0 + (y1 - y0) * 0.35, y0 + (y1 - y0) * 0.42, 0.035, { c: [0.6, 0.5, 0.4], glow: on ? 0.5 : 0.2 });
+      if (style !== 'glass') b.box(hw * 2 + 0.3, 0.55, 0.12, x, y1 + 0.42, back + 0.08, { c: hex([0x8a2a22, 0x1e4a6a, 0x2a5a32, 0x6a4a1a][(h.i + i) % 4]), glow: on ? 0.4 : 0.12 }, 'lrtf'); // its sign band
       if (on) b.extra.push({ p: b.point(x, KERB + 1.7, back + 1.2), i: 4.5, c: [1, 0.72, 0.4] }); }
     if (style === 'glass') b.box(h.w, 0.3, 1.6, 0, yb - 0.1, back + 0.8, { c: hex(0x24282c) }, 'tfb'); // a slab canopy over the shop glass
   } else {
@@ -74,7 +77,7 @@ export const townhouse = (b: Bag, h: House, style: Style): void => {
     if (style === 'glass') {
       // a curtain wall: glass in tall panels between thin mullions, a dark band at each floor
       F(-w, w, y0, y0 + 0.55, 0, { c: hex(0x30363c), gloss: 0.4 }); const n = Math.max(2, Math.round(h.w / 1.6)), U = h.w / n;
-      for (let i = 0; i < n; i++) { const x = -w + i * U; F(x + 0.05, x + U - 0.05, y0 + 0.55, y1, 0.01, on && r() < 0.4 ? { c: [1, 0.86, 0.64], cell: PANE[0], glow: 0.5 } : { c: [0.62, 0.74, 0.84], cell: PANE[1], glow: 0.2, gloss: 1 }); }
+      for (let i = 0; i < n; i++) { const x = -w + i * U; F(x + 0.05, x + U - 0.05, y0 + 0.55, y1, 0.01, on && r() < 0.4 ? { c: [1, 0.86, 0.64], glow: 0.6 } : { c: [0.36 + 0.05 * r(), 0.48 + 0.05 * r(), 0.58 + 0.04 * r()], gloss: 1 }); }
       continue;
     }
     F(-w, w, y0, y1, 0, { ...wall, c: mul(wall.c, 0.95 + r() * 0.08) });

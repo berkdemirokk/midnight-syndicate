@@ -86,13 +86,18 @@ export const farShore = (k = 1): THREE.Mesh[] => (k < 1
 export const mountain = (): THREE.Mesh => {
   const col = { night: ['#141a2a', '#5d6a8c'], sunset: ['#4a3652', '#e8a9a0'], day: ['#4a6482', '#e4ecf4'] }[hr.time], R = 1750, H = 780;
   const t = new THREE.CanvasTexture(canvas(1024, 256, c => {
-    const r = seeded(1943), top = (x: number): number => 256 - 230 * Math.sin((Math.PI * x) / 1024) ** 0.6 * (0.8 + 0.12 * Math.sin(x / 90) + 0.07 * Math.sin(x / 37 + 2) + 0.02 * Math.sin(x / 11));
+    const top = (x: number): number => 256 - 230 * Math.sin((Math.PI * x) / 1024) ** 0.6 * (0.8 + 0.12 * Math.sin(x / 90) + 0.07 * Math.sin(x / 37 + 2) + 0.02 * Math.sin(x / 11));
     const ridge = (): void => { c.beginPath(); c.moveTo(0, 256); for (let x = 0; x <= 1024; x += 4) c.lineTo(x, top(x)); c.lineTo(1024, 256); c.fill(); };
     c.fillStyle = col[0]; ridge(); c.globalCompositeOperation = 'source-atop'; c.fillStyle = col[1];
     // Snow above one ragged height, with short gullies running on down
-    c.beginPath(); c.moveTo(0, 0); c.lineTo(1024, 0); for (let x = 1024; x >= 0; x -= 8) c.lineTo(x, 74 + 16 * Math.sin(x / 61) + 9 * Math.sin(x / 23 + 1) + r() * 14); c.fill();
-    c.globalAlpha = 0.55; for (let x = 0; x < 1024; x += 14 + r() * 30) { const y = 70 + r() * 40; c.beginPath(); c.moveTo(x - 9, y); c.lineTo(x + 9, y); c.lineTo(x + (r() - 0.5) * 30, y + 18 + r() * 26); c.fill(); }
+    // snow down to a ragged line, its edge soft, thinning into streaks down the gullies and ribs: no hard cut edges or solid triangles
+    for (let x = 0; x < 1024; x += 2) { const line = 70 + 16 * Math.sin(x / 61) + 9 * Math.sin(x / 23 + 1) + 6 * Math.sin(x / 7.3), gully = Math.max(0, Math.sin(x / 29 + Math.sin(x / 71) * 2)) ** 4 * (26 + 16 * Math.sin(x / 97)), end = line + gully;
+      const g = c.createLinearGradient(0, end - 18, 0, end + 6); g.addColorStop(0, col[1]); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = col[1]; c.globalAlpha = 0.92; c.fillRect(x, 0, 2, end - 18); c.fillStyle = g; c.fillRect(x, end - 18, 2, 24); }
+    c.globalAlpha = 1;
+    // forest on the lower slopes, darker towards the foot
+    const foot = c.createLinearGradient(0, 120, 0, 256); foot.addColorStop(0, 'rgba(20,40,30,0)'); foot.addColorStop(1, hr.time === 'day' ? 'rgba(34,58,48,0.75)' : 'rgba(8,12,16,0.6)'); c.fillStyle = foot; c.fillRect(0, 120, 1024, 136);
+    c.globalAlpha = 1;
   }));
-  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.x = 2; // two summits round the wide arc, not one ridge stretched flat
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 40, 1, true, Math.PI / 2 - 2.6, 5.2) /* wide: from most of the lap the mountain stands over the low roofs */, new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.BackSide, fog: false, depthWrite: false })); m.position.y = H / 2 - 30; m.renderOrder = -9; return m;
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.x = 3; // three summits round the ring, not one ridge stretched flat; the ends meet in a valley
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 48, 1, true) /* all round, so no cut end shows: from anywhere on the lap the mountains stand over the low roofs */, new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.BackSide, fog: false, depthWrite: false })); m.position.y = H / 2 - 30; m.renderOrder = -9; return m;
 };

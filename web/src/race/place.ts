@@ -113,7 +113,7 @@ export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagd
     street: { parked: 0.08, trees: 0, cafe: 0.12, scooter: 0.3, people: 1.5, garland: 19, edge: 'kerb' } },
   /** Bağdat Caddesi: the longest and quickest road, wide pavements under plane trees, apartment blocks over the shops. */
   bagdat: { country: 'tr', name: { tr: 'Bağdat Caddesi', en: 'Bagdat Avenue' }, pts: blocks([[0, 500], [0, -600, 70], [300, -600, 70], [340, -420, 220], [395, -180, 300], [335, 70, 300], [390, 330, 260], [330, 600, 80], [0, 600, 70]], 70),
-    sea: 520, walk: 12, lots: [], width: [[0, 9]], open: [[1500, 2120, -1, 'park']], // the start runs along the shore park: the Marmara on the left // the widest city street: two lanes each way under the plane trees
+    sea: 0, walk: 12, lots: [], width: [[0, 9]], open: [[40, 560, -1, 'park'], [1500, 2120, -1, 'park']], // the shore park along the start and again round the far side (a real shore here laid the flat sea-side land over the rolling road) // the widest city street: two lanes each way under the plane trees
     houses: { kinds: [4, 1, 7, 2], floors: (_s, x) => (x < 0.5 ? 5 : x < 0.85 ? 6 : 7), tall: 1, block: 1, arcade: 0, style: 'bagdat', front: [16, 6] }, // tall blocks of flats from the 1970s on, unlike the old town
     street: { parked: 0.2, trees: 1, cafe: 0.5, scooter: 0.15, people: 0.85, garland: 0, smart: true, garden: 3.2 } },
   /** Yıldırım Mahallesi: one long avenue past the mosque square, then right angle after right angle round the blocks of flats, cars on both kerbs, wires overhead.

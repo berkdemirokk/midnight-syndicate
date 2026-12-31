@@ -24,11 +24,12 @@ for (const id of Object.keys(PLACES) as PlaceId[]) test(`hills of ${id}: level w
 // The slope is drawn as flat triangles between its cells (world/hills.ts slopes: one cell near the road, two farther off) and the road as a
 // strip whose surface runs straight from kerb to kerb; where the land follows the road, no triangle of the slope may stand over that surface,
 // or the land shows through the road and cars seem to drive in the grass (Uludag's rock cut, Dec 31).
-for (const id of (Object.keys(PLACES) as PlaceId[]).filter(followsRoad)) test(`the land of ${id} never lies over its road`, () => {
+for (const id of Object.keys(PLACES) as PlaceId[]) test(`the land of ${id} never lies over its road`, () => {
   const t = new Track(id), f = new Field(t), L = t.length, S = 2, H = 7.5;
   const tile = (x: number, z: number): number => {
     const gi = (x - f.x0) / CELL, gj = (z - f.z0) / CELL, bi = Math.floor(gi / S) * S, bj = Math.floor(gj / S) * S; let fine = false;
     for (let v = 0; v <= S; v++) for (let u = 0; u <= S; u++) if (f.close[(bj + v) * f.nx + bi + u]) fine = true;
+    if (!f.follows) { let most = 0; for (let v = 0; v <= S; v++) for (let u = 0; u <= S; u++) most = Math.max(most, Math.abs(f.h[(bj + v) * f.nx + bi + u])); if (most < 0.05) return -1e9; } // a town's level ground has no tile
     const n = fine ? 1 : S, i0 = Math.floor(gi / n) * n, j0 = Math.floor(gj / n) * n, u = (gi - i0) / n, v = (gj - j0) / n, h = (i: number, j: number): number => f.at(f.x0 + i * CELL, f.z0 + j * CELL) - 0.55;
     return u + v <= 1 ? h(i0, j0) + (h(i0 + n, j0) - h(i0, j0)) * u + (h(i0, j0 + n) - h(i0, j0)) * v : h(i0 + n, j0 + n) + (h(i0, j0 + n) - h(i0 + n, j0 + n)) * (1 - u) + (h(i0 + n, j0) - h(i0 + n, j0 + n)) * (1 - v);
   };
@@ -36,4 +37,21 @@ for (const id of (Object.keys(PLACES) as PlaceId[]).filter(followsRoad)) test(`t
   for (let s = 0; s < L; s += 2) { const a = t.at(s, -H), b = t.at(s, H), ha = f.at(a.x, a.z), hb = f.at(b.x, b.z);
     for (let d = -H + 0.5; d <= H - 0.5; d += 1) { const p = t.at(s, d), o = tile(p.x, p.z) - (ha + (hb - ha) * (d + H) / (2 * H)); if (o > worst) { worst = o; at = s; } } }
   assert.ok(worst < 0.3, `${id}: the slope stands ${worst.toFixed(2)} m over the road at ${at}`);
+});
+
+// The flat ground under everything (world/ground.ts land), laid over the rises or not as the world does: nowhere may it stand over the road.
+// By the sea its long shore triangles, raised at a far corner, once covered half of Osaka's road (Dec 31).
+test('the flat ground never covers a road', async () => {
+  const THREE = await import('three'), { Layout } = await import('../src/race/world/kit'), { land, landDraped } = await import('../src/race/world/ground'), { drape } = await import('../src/race/world/hills');
+  for (const id of Object.keys(PLACES) as PlaceId[]) {
+    const t = new Track(id), lay = new Layout(t), f = new Field(t), g = land(lay), at = new THREE.Vector3(0, lay.sea ? 0 : f.low, 0); if (landDraped(lay)) drape(g, at, f, 0.08, 6); // inland the sheet lies under the deepest hollow (world.ts)
+    const P = g.getAttribute('position'), I = g.index, tris: number[][] = [];
+    if (I) for (let k = 0; k < I.count; k += 3) tris.push([I.getX(k), I.getX(k + 1), I.getX(k + 2)]); else for (let k = 0; k < P.count; k += 3) tris.push([k, k + 1, k + 2]);
+    let worst = 0, where = 0;
+    for (let s = 0; s < t.length; s += 5) for (const d of [-6.5, 0, 6.5]) { const p = t.at(s, d), road = f.at(p.x, p.z);
+      for (const [a, b, c] of tris) { const ax = P.getX(a), az = P.getZ(a), bx = P.getX(b), bz = P.getZ(b), cx = P.getX(c), cz = P.getZ(c), den = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (Math.abs(den) < 1e-9) continue;
+        const u = ((bz - cz) * (p.x - cx) + (cx - bx) * (p.z - cz)) / den, v = ((cz - az) * (p.x - cx) + (ax - cx) * (p.z - cz)) / den, w = 1 - u - v; if (u < 0 || v < 0 || w < 0) continue;
+        const y = at.y + u * P.getY(a) + v * P.getY(b) + w * P.getY(c); if (y - road > worst) { worst = y - road; where = s; } } }
+    assert.ok(worst < 0.03, `${id}: the ground stands ${worst.toFixed(2)} m over the road at ${where}`);
+  }
 });
