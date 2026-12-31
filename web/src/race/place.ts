@@ -102,12 +102,12 @@ export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagd
     street: { parked: 0.15, trees: 1, cafe: 0.08, scooter: 0.1, people: 1.1, garland: 0, smart: true } },
   /** Galata: the old tower over its little square, then one bend after another through close, tall streets. */
   galata: { country: 'tr', name: { tr: 'Galata', en: 'Galata' }, pts: blocks([[0, 330], [0, -140, 50], [160, -280, 70], [360, -220, 70], [420, -40, 60], [290, 40, 32], [440, 110, 32], [290, 180, 32], [440, 250, 32], [290, 320, 32], [260, 420, 60], [0, 420, 40]], 40),
-    sea: 0, walk: 5, lots: [{ what: 'tower', s: 190, len: 60, side: -1, set: 33 }], width: [[0, 5.6]],
+    sea: 0, walk: 5, lots: [{ what: 'tower', s: 130, len: 60, side: -1, set: 33 }], width: [[0, 5.6]],
     // from a terrace above the quays down to the water, up the zigzag of lanes to the tower and back along the hill
     climb: [[0, 20], [440, 20], [700, 14], [1150, 10], [1640, 40], [1740, 40], [1870, 20], [2045, 20]],
     // the start is a lane between old houses with the tower ahead; past the tower the terrace opens over the Golden Horn
     open: [[260, 470, -1, 'drop'], [1880, 1985, -1, 'drop']], strait: { east: [[-75, -1600], [-75, 1600]], west: [[-560, -1600], [-560, 1600]] },
-    houses: { kinds: [3, 5, 0, 7, 2, 6, 1, 4], floors: (_s, x) => (x < 0.4 ? 2 : x < 0.85 ? 3 : 4), tall: 1.02, block: 0, arcade: 13 }, // low old houses on the steep lanes
+    houses: { kinds: [3, 5, 0, 7, 2, 6, 1, 4], floors: (_s, x) => (x < 0.55 ? 2 : 3), tall: 0.96, block: 0, arcade: 13 }, // low old houses on the steep lanes
     street: { parked: 0.08, trees: 0, cafe: 0.12, scooter: 0.3, people: 1.5, garland: 19, edge: 'kerb' } },
   /** Bağdat Caddesi: the longest and quickest road, wide pavements under plane trees, apartment blocks over the shops. */
   bagdat: { country: 'tr', name: { tr: 'Bağdat Caddesi', en: 'Bagdat Avenue' }, pts: blocks([[0, 500], [0, -600, 70], [300, -600, 70], [340, -420, 220], [395, -180, 300], [335, 70, 300], [390, 330, 260], [330, 600, 80], [0, 600, 70]], 70),

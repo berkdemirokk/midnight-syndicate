@@ -14,7 +14,7 @@ const STONE: RGB[] = [0x7f7b72, 0x6f6b63, 0x8b867b, 0x5f5c56].map(hex);
  *  snow: 0 to 1, how white the boughs are (high on the mountain). */
 const fir = (b: Pair['near'], r: () => number, full: boolean, size: number, snow = 0, town = false): void => {
   const base = NEEDLES[Math.floor(r() * NEEDLES.length)], c: RGB = [base[0] + (0.86 - base[0]) * snow, base[1] + (0.9 - base[1]) * snow, base[2] + (0.94 - base[2]) * snow];
-  const k: Look = { c }, under: Look = { c: [c[0] * 0.62, c[1] * 0.66, c[2] * 0.62] };
+  const k: Look = { c, glow: hr.sun ? 0 : 0.07 + 0.2 * snow }, under: Look = { c: [c[0] * 0.62, c[1] * 0.66, c[2] * 0.62] }; // at night the tops catch the moon, so a tier reads against the one below
   if (!full) { b.lathe([[2.3 * size, 0.8 * size], [1.1 * size, 5.5 * size], [0, 10.4 * size]], 5, j => (j ? k : under)); return; }
   if (town) { b.box(0.3 * size, 1.4 * size, 0.3 * size, 0, 0.7 * size, 0, BARK, 'lrfk'); b.lathe([[0.9 * size, 0.9 * size], [1.35 * size, 3.2 * size], [1.0 * size, 8.5 * size], [0, 12.5 * size]], 6, j => (j < 1 ? under : k)); return; } // a cypress, as in the gardens and graveyards along the strait
   b.box(0.34 * size, 2.2 * size, 0.34 * size, 0, 1.1 * size, 0, BARK, 'lrfk');
@@ -47,6 +47,14 @@ export const wild = (lay: Layout, pick: (s: number) => Pair): void => {
     const p = pick(s), d = sd * (H + 0.75);
     p.near.at(s, d); p.near.box(0.12, 0.8, 0.12, 0, 0.4, 0, POST, 'lrfk'); p.near.at(s + 2, d); p.near.box(0.07, 0.34, 4.04, -sd * 0.08, 0.62, 0, RAIL, 'lrtb');
     p.far.at(s + 2, d); p.far.box(0.07, 0.34, 4.04, -sd * 0.08, 0.62, 0, RAIL, sd > 0 ? 'l' : 'r');
+  }
+  const LINE: Look = { c: hex(0xe8e8e2), glow: hr.sun ? 0.15 : 0.5 }, MARK: Look = { c: hex(0xe6e6e0), glow: hr.sun ? 0 : 0.25 }, REFLECT_R: Look = { c: [1, 0.25, 0.12], glow: 1.6 }, REFLECT_W: Look = { c: [1, 0.95, 0.8], glow: 1.6 };
+  // So the edge of the road reads at night: a solid white line along each edge, and every 20 m a white marker post with its reflector
+  // (red on the right, white on the left, as on mountain roads), which the headlights pick out far ahead
+  for (let s = 0; s < L; s += 3) { const q = pick(s + 1.5); for (const sd of [-1, 1]) { const e = sd * (t.halfAt(s + 1.5) - 0.35); for (const b of [q.near, q.far]) { b.at(s + 1.5, e); b.box(0.16, 0.02, 3.05, 0, 0.02, 0, LINE, 't'); } } }
+  for (const sd of [-1, 1]) for (let s = sd > 0 ? 0 : 10; s < L; s += 20) { const q = pick(s), d = sd * (H + 0.45);
+    q.near.at(s, d); q.near.box(0.12, 1.0, 0.12, 0, 0.5, 0, MARK, 'lrfkt'); q.near.box(0.13, 0.16, 0.13, 0, 0.82, 0, sd > 0 ? REFLECT_R : REFLECT_W, 'lrfk');
+    q.far.at(s, d); q.far.box(0.12, 1.0, 0.12, 0, 0.5, 0, MARK, 'f'); q.far.box(0.13, 0.16, 0.13, 0, 0.82, 0, sd > 0 ? REFLECT_R : REFLECT_W, 'fk');
   }
 };
 
@@ -87,4 +95,37 @@ export const valley = (lay: Layout, floor: number): THREE.Mesh => {
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeBoundingSphere();
   return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+};
+
+/** The far shore across the water, seen from a terrace (Galata over the Golden Horn): roofs climbing a low hill and, along its crest, mosques
+ *  with their domes and pencil minarets, pale in the haze by day, by night dark with lit windows and the mosques floodlit. One draw.
+ *  x: the shoreline (metres, the land lies to the west of it); from z0 to z1 along it. */
+export const skyline = (x: number, z0: number, z1: number): THREE.Mesh => {
+  const r = seeded(1453), pos: number[] = [], col: number[] = [], sky = new THREE.Color(0.66, 0.74, 0.86), day = !!hr.sun, c = new THREE.Color();
+  const tone = (hexc: number, away: number, lit = 0): number[] => { c.set(hexc); if (day) c.lerp(sky, Math.min(0.62, 0.3 + away / 5000)); else c.multiplyScalar(0.05 + lit); return [c.r, c.g, c.b]; };
+  const tri = (a: number[], b: number[], d: number[], k: number[]): void => { for (const v of [a, b, d]) { pos.push(v[0], v[1], v[2]); col.push(...k); } };
+  const quad = (a: number[], b: number[], d: number[], e: number[], k: number[]): void => { tri(a, b, d, k); tri(a, d, e, k); };
+  const ground = (px: number): number => Math.max(0, (x - px) * 0.12); // the hill rises back from the water
+  const box = (px: number, pz: number, w: number, dp: number, h: number, wall: number[], roof: number[]): void => {
+    const y0 = ground(px) - 2, y1 = y0 + 2 + h, X = w / 2, Z = dp / 2, P = (u: number, y: number, v: number): number[] => [px + u, y, pz + v];
+    for (const [a, b] of [[[-X, -Z], [X, -Z]], [[X, -Z], [X, Z]], [[X, Z], [-X, Z]], [[-X, Z], [-X, -Z]]]) quad(P(a[0], y0, a[1]), P(b[0], y0, b[1]), P(b[0], y1, b[1]), P(a[0], y1, a[1]), wall);
+    quad(P(X, y1, -Z), P(X, y1, Z), P(0, y1 + w * 0.3, Z), P(0, y1 + w * 0.3, -Z), roof); quad(P(-X, y1, Z), P(-X, y1, -Z), P(0, y1 + w * 0.3, -Z), P(0, y1 + w * 0.3, Z), roof);
+    if (!day) for (let k = 0; k < 2; k++) if (r() < 0.6) { const v = (r() - 0.5) * dp * 0.7, y = y0 + 3 + r() * Math.max(1, h - 3); quad(P(X + 0.2, y, v - 0.7), P(X + 0.2, y, v + 0.7), P(X + 0.2, y + 1.2, v + 0.7), P(X + 0.2, y + 1.2, v - 0.7), [1, 0.72, 0.38]); }
+  };
+  /** An n-sided ring of quads from radius ra at height ya to rb at yb round (px, pz). */
+  const ring = (px: number, pz: number, ra: number, ya: number, rb: number, yb: number, k: number[], n = 10): void => {
+    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, b = ((i + 1) / n) * Math.PI * 2; quad([px + Math.cos(a) * ra, ya, pz + Math.sin(a) * ra], [px + Math.cos(b) * ra, ya, pz + Math.sin(b) * ra], [px + Math.cos(b) * rb, yb, pz + Math.sin(b) * rb], [px + Math.cos(a) * rb, yb, pz + Math.sin(a) * rb], k); }
+  };
+  const mosque = (px: number, pz: number, size: number, away: number): void => {
+    const g = ground(px), stone = tone(0xd8d0c0, away, 0.55), lead = tone(0x8a929a, away, 0.3), R = 14 * size, base = g + 16 * size;
+    box(px, pz, R * 2.4, R * 2.4, 16 * size, stone, stone);
+    for (let k = 0; k < 6; k++) { const f = k / 6, f2 = (k + 1) / 6; ring(px, pz, R * Math.cos(f * Math.PI / 2), base + R * 0.9 * Math.sin(f * Math.PI / 2), R * Math.cos(f2 * Math.PI / 2), base + R * 0.9 * Math.sin(f2 * Math.PI / 2), lead); }
+    for (const [ox, oz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]].slice(0, size > 1 ? 4 : 2)) { const mx = px + ox * R * 1.5, mz = pz + oz * R * 1.5, top = g + 52 * size;
+      ring(mx, mz, 1.6 * size, g, 1.3 * size, top, stone, 8); ring(mx, mz, 1.3 * size, top, 0, top + 9 * size, lead, 8); }
+  };
+  for (let z = z0; z < z1; z += 9 + r() * 6) for (let k = 0; k < 7; k++) { const px = x - 25 - k * 38 - r() * 30, away = 600 + k * 40;
+    box(px, z + (r() - 0.5) * 6, 8 + r() * 7, 9 + r() * 6, 6 + r() * 9, tone([0xe9e1d2, 0xd9c7a8, 0xefe9de, 0xc9a990, 0xd6b8a0][Math.floor(r() * 5)], away), tone(0x9a4a32, away)); }
+  const span = z1 - z0; for (const [f, k, size] of [[0.18, 3.2, 1.25], [0.47, 4.6, 1.5], [0.76, 3.6, 1.1]] as const) mosque(x - 60 - k * 40, z0 + span * f, size, 800);
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.computeBoundingSphere();
+  return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: true }));
 };

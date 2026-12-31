@@ -348,7 +348,7 @@ const half_ = half;
 
 export const lots = (lay: Layout, glow: Glow[], spots: Spot[], shade: { x: number; z: number; turn: number; half: number; deep: number; high: number }[]): Bag[] => lay.place.lots.map((l, i) => {
   const b = new Bag(lay), r = seeded(300 + i), s = l.s + l.len / 2, d = l.side * (H + lay.walk), open = l.what === 'square' || l.what === 'tower' || l.what === 'mosque', back = open ? d : d + l.side * l.set;
-  b.at(s, back, 0, (-l.side * Math.PI) / 2);
+  b.at(s, back, 0, (-l.side * Math.PI) / 2, l.what === 'tower' ? 1.3 : 1); // the tower stands over the low roofs round it, seen from far along the lap
   if (l.what === 'own') CITIES[lay.t.place]!.lot(b, l, lay.place.lots.slice(0, i).filter(o => o.what === 'own').length, glow, r); else if (l.what === 'church') church(b, l.set); else if (l.what === 'screens') screens(b, l.len / 2, l.set, glow, r); else if (l.what === 'basilica') basilica(b, l.len / 2, l.set, glow); else if (l.what === 'duomo') duomo(b, l.len / 2, l.set, glow); else if (l.what === 'rail') railway(b, l.side, lay.walk, glow); else if (l.what === 'school') school(b, l.len / 2, l.set, glow, r); else if (l.what === 'consulate') consulate(b, l.set, r); else if (l.what === 'tower') tower(b, l.len / 2, l.set, glow, r); else if (l.what === 'mosque') { mosque(b, l.len / 2, l.set, glow, r); for (const x of [-2.4, 2.8]) spots.push({ s: s + l.side * -x, d: d + l.side * 6.5, rot: (l.side * Math.PI) / 2 + x * 0.3, pose: 'stand', seed: r(), y: 0.02 }); }
   else { square(b, l.len / 2, l.set, glow, r); for (const x of [-9.4, 9]) spots.push({ s: s + l.side * -x, d: d + l.side * 7, rot: (l.side * Math.PI) / 2, pose: 'sit', seed: r(), y: 0.02 }); }
   // Footprints for the sun: the building, or the monument in the middle of the square

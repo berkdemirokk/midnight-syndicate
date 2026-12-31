@@ -259,9 +259,9 @@ export const slopes = (field: Field, material: THREE.Material, tint?: [number, n
   const g = new THREE.Color(tint?.[0] ?? hr.land), rock = new THREE.Color(tint?.[1] ?? hr.land), warm = hr.sun && hr.lamp > 0 ? [0.95, 0.72, 0.6] : [1, 1, 1], c = new THREE.Color(), dry = g.clone().lerp(new THREE.Color(0x8a7a50), 0.6), snow = new THREE.Color(0xeef2f7), moon = new THREE.Color(0x4a5a86);
   const shade = (x: number, z: number): THREE.Color => {
     const dx = (field.at(x + 3, z) - field.at(x - 3, z)) / 6, dz = (field.at(x, z + 3) - field.at(x, z - 3)) / 6, l = Math.hypot(dx, 1, dz), up = 1 / l, lit = (-dx * sun.x + sun.y - dz * sun.z) / l;
-    if (!hr.sun) return tint ? c.copy(g).lerp(moon, 0.6).multiplyScalar(0.12 * (0.8 + 0.6 * Math.max(0, lit))) : c.copy(night).multiplyScalar(0.6 + 0.4 * up); // moonlight on the slopes, not a black hole
     // mottled: brighter and darker tufts, broad drier patches; snow above the snow line where the place has one
     const tuft = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453, n = tuft - Math.floor(tuft), patch = 0.5 + 0.5 * Math.sin(x * 0.031 + Math.sin(z * 0.023) * 2) * Math.cos(z * 0.027 + x * 0.008);
+    if (!hr.sun) return tint ? c.copy(g).lerp(rock, Math.min(1, Math.max(0, (1 - up - 0.18) * 3))).lerp(moon, 0.5).multiplyScalar(0.17 * (0.8 + 0.6 * Math.max(0, lit)) * (0.6 + 0.8 * n) * (0.8 + 0.4 * patch)) : c.copy(night).multiplyScalar(0.6 + 0.4 * up); // moonlight on the slopes, mottled, the steep rock apart from the grass: not one flat dark sheet
     c.copy(g).lerp(dry, patch * patch * 0.8).lerp(rock, Math.min(1, Math.max(0, (1 - up - 0.18) * 3))); if (tint?.[2] !== undefined) c.lerp(snow, Math.min(1, 1.7 * Math.min(1, Math.max(0, (field.at(x, z) - tint[2]) / 10)) * Math.max(0, up * 1.3 - 0.35) * (patch < 0.62 ? 1 : 0.25) * (0.7 + 0.4 * n))); // in patches, and not on the steep
     c.multiplyScalar((0.5 + 0.75 * Math.max(0, lit)) * (0.78 + 0.44 * n)); return c.setRGB(c.r * warm[0], c.g * warm[1], c.b * warm[2]);
   };

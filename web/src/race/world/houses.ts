@@ -81,10 +81,10 @@ const relief = (): string => `float bump=dot(a-texture2D(day,vU+vec2(0.,.0016)).
   a*=1.-.26*smoothstep(.55,.82,texture2D(nz,vec2(vF.x*.055+vF.z,y*.006)).g); a*=1.-${hr.rain ? '.45' : '.12'}*(1.-smoothstep(.4,1.7,y+(z2.g-.5)*1.4));`;
 /** By day and at sunset: the delit photograph under the sun and its shadow, and dark panes that carry the sky (at sunset some rooms and the shops are already lit). */
 /** How a quarter weathers the photographed fronts above the shop floor: Beyoglu's tall stone darkened by a century of soot, Galata's old
- *  render worn to the stone in patches and streaked by the rain. Elsewhere the paint stays as it is. */
+ *  lime plaster, warm terracotta, ochre and rose, streaked by the rain. Elsewhere the paint stays as it is. */
 const WEAR: Partial<Record<string, string>> = {
   beyoglu: '{ float g=dot(a,vec3(.3,.45,.25)); a=mix(a,mix(vec3(g)*vec3(.96,.90,.82),a,.3)*(.6+.12*z.r),up); }',
-  galata: '{ float g=dot(a,vec3(.3,.45,.25)); a=mix(a,mix(vec3(g)*vec3(1.06,.88,.7),a,.2)*(.55+.5*z.b*z2.g),up); a*=1.-.4*up*smoothstep(.5,0.,fract(vF.x*.31+z.r*.6))*smoothstep(1.5,9.,y); }',
+  galata: '{ float g=dot(a,vec3(.3,.45,.25)); vec3 hue=hs.y<.3?vec3(1.18,.66,.46):hs.y<.55?vec3(1.16,.92,.52):hs.y<.8?vec3(1.12,.76,.68):vec3(1.1,1.,.82); a=mix(a,g*hue*(.95+.3*z.b*z2.g),up*.8); a*=1.-.22*up*smoothstep(.5,0.,fract(vF.x*.31+z.r*.6))*smoothstep(1.5,9.,y); }', // warm lime plaster in terracotta, ochre, rose and cream, worn and streaked
 };
 const sunFront = (wear = ''): string => `uniform sampler2D day,night; varying vec2 vU,vA; varying vec4 vF; varying vec3 wP; ${HAZE} ${sunGLSL()}
   vec3 h3(vec3 p){ return fract(sin(vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6))))*43758.5453); }

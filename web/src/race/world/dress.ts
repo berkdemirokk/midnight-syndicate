@@ -230,7 +230,9 @@ export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], g
   if (st.laundry) laundry(lay, pick, houses, st.laundry);
   // Tram: grooved rails let into the carriageway and the wire above them, with its span wires from wall to wall
   const tram = lay.place.tram ?? 0; if (tram) for (let s = -60; s < tram; s += 6) { const q = (s + L) % L, P = (m: number, d: number, y: number): RGB => { const v = t.at(q + m, d); return [v.x, y, v.z]; }; for (const b of [pick(q).near, pick(q).far]) { b.origin(q, 0);
-    for (const d of [-0.72, 0.72]) b.quad(P(0, d - 0.06, 0.012), P(0, d + 0.06, 0.012), P(6.02, d + 0.06, 0.012), P(6.02, d - 0.06, 0.012), { c: hex(0xa8a49c), glow: 0.3, gloss: 1 });
+    // the track bed: a band of darker stone laid round the rails, so the line reads from far down the street
+    b.quad(P(0, -1.35, 0.009), P(0, 1.35, 0.009), P(6.02, 1.35, 0.009), P(6.02, -1.35, 0.009), { c: hex(0x4a4440), glow: 0.08 });
+    for (const d of [-0.72, 0.72]) b.quad(P(0, d - 0.09, 0.012), P(0, d + 0.09, 0.012), P(6.02, d + 0.09, 0.012), P(6.02, d - 0.09, 0.012), { c: hex(0xc8c4bc), glow: 0.45, gloss: 1 });
     b.quad(P(0, 0, 5.78), P(6.02, 0, 5.78), P(6.02, 0, 5.83), P(0, 0, 5.83), { c: BLACK }); if ((s + 60) % 24 === 0) b.quad(P(0, -H - WALK, 6.6), P(0, H + WALK, 6.6), P(0, H + WALK, 6.64), P(0, -H - WALK, 6.64), { c: BLACK }); } }
   // Quay: iron posts, two rails
   const SQ = square(lay), Q0 = lay.place.quay ?? 0, quay = -H - WALK + 0.25; for (let s = Q0; s < SEA_TO; s += 5) { if (s + 5 > SQ[0] && s < SQ[1]) continue; const p = pick(s), w = -H - WALK - 0.4, P = (q: number, d: number, y: number): RGB => { const v = t.at(q, d); return [v.x, y, v.z]; }; for (const b of [p.near, p.far]) { b.origin(s, quay);
