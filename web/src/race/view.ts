@@ -318,7 +318,7 @@ export class RaceView {
     [least, most] = SHARE[far ? 'far' : 'chase'], back = clamp(wanted, plane + span / (most * seen), plane + span / (least * seen));
     let need = 0; for (const list of [R.cars, R.police?.cars]) if (list) for (const c of list) { if (c === me) continue; const dx = c.x - me.x, dz = c.z - me.z, a = dx * yx + dz * yz, s = Math.abs(dx * yz - dz * yx); if (a > 1.5 && a < back + 2.6 && s < 2.5) need = Math.max(need, Math.min(1, (2.5 - s) / 0.9)); }
     this.lift += (need - this.lift) * ease(need > this.lift ? 9 : 2.5, dt);
-    const high = 1.96 + (far ? 0.4 : 0) - rush * (calm ? 0.12 : 0.42) + this.lift * 1.15 - this.flying * 0.45;
+    const high = 1.78 + (far ? 0.4 : 0) - rush * (calm ? 0.12 : 0.42) + this.lift * 1.15 - this.flying * 0.45;
     // In the air the camera sinks below the car's flight and looks up after it
     this.hop += (me.y - this.hop) * ease(7, dt);
     let px = me.x + yx * back + yz * this.side, py = high + this.hop * (0.4 + this.flying * 0.18) + (calm || settings.battery ? 0 : fast * (Math.sin(this.t * 41) * 0.011 + Math.sin(this.t * 67 + 1.3) * 0.007)), pz = me.z + yz * back - yx * this.side; // at speed the road's own roughness comes up through the camera

@@ -57,9 +57,9 @@ export const bridge = (lay: Layout, glow: Glow[], shine: Shine[]): Span => {
   // Main cables: true parabolas, lamps every 9 m, continuous from anchorage to anchorage
   const N = 72, cable: [number, number][] = [[-BACK, ground(-BACK) + 23]]; for (let i = 0; i <= N; i++) cable.push([(SPAN * i) / N, i % N ? cableY((SPAN * i) / N) : TOP + 2]); cable.push([SPAN + BACK, ground(SPAN + BACK) + 23]);
   for (const z of [-CAB, CAB]) { let s = 0; for (let i = 1; i < cable.length; i++) { const [x0, y0] = cable[i - 1], [x1, y1] = cable[i], l = Math.hypot(x1 - x0, y1 - y0), a = W(x0, y0, z), b = W(x1, y1, z);
-      lines.push({ a, b, x0, x1, w: 0.7, px: 0.9, k0: 0.22 }, { a, b, x0, x1, w: 0.7, px: 1.2, k0: 1.35, u0: s / 9, u1: (s + l) / 9 }); s += l; }
+      lines.push({ a, b, x0, x1, w: 0.9, px: 1.7, k0: 0.22 }, { a, b, x0, x1, w: 0.9, px: 1.7, k0: 1.35, u0: s / 9, u1: (s + l) / 9 }); s += l; } // the main cables read as cables even far off
     // Hangers: main span only
-    for (let i = 0; i < 60; i++) { const x = (SPAN * (i + 0.5)) / 60, y = cableY(x); lines.push({ a: W(x, y, z), b: W(x, DECK, z), x0: x, x1: x, w: 0.22, px: 1.05, k0: 0.34, k1: 1.15 }); }
+    for (let i = 0; i < 60; i++) { const x = (SPAN * (i + 0.5)) / 60, y = cableY(x); lines.push({ a: W(x, y, z), b: W(x, DECK, z), x0: x, x1: x, w: 0.22, px: 1.2, k0: 0.34, k1: 1.15 }); }
   }
   // Along the deck: railing, one thin coloured edge line, road lamps on their posts
   for (let i = 1; i < cuts.length; i++) { const a = cuts[i - 1], b = cuts[i]; for (const z of [-16.6, 16.6]) {

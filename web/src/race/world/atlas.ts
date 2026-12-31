@@ -4,6 +4,8 @@ import { hr } from './hour';
 import { canvas, seeded, type Cell, type Rnd, softly } from './kit';
 
 const AW = 2048, AH = 1024;
+/** A 128 x 192 card of the vegetation picture, i from the left; u runs past 1 so the shader knows to look there. */
+const vcell = (i: number): Cell => [1 + (i * 128 + 2) / 512, 1 - 190 / 192, 1 + (i * 128 + 126) / 512, 1 - 2 / 192];
 const cell = (x: number, y: number, w: number, h: number, pad = 2): Cell => [(x + pad) / AW, 1 - (y + h - pad) / AH, (x + w - pad) / AW, 1 - (y + pad) / AH];
 // All names are invented for this game; the words are ordinary Turkish trades
 const SHOPS: [string, string, string, 0 | 1][] = [['Yakamoz Balık', '#0d2b3e', '#ffe6b8', 0], ['Çınaraltı Kahvesi', '#2b1a10', '#ffd890', 0], ['MERCAN PASTANESİ', '#5a1020', '#ffe9d0', 1], ['Poyraz Kitabevi', '#123326', '#f6e7c0', 0], ['LODOS LOKANTASI', '#101318', '#ffcf7a', 1], ['Nar Çiçek Evi', '#3d1230', '#ffd9e4', 0], ['Martı Çay Bahçesi', '#5b1414', '#fff0d0', 0], ['SEDEF KUYUMCU', '#0c1c18', '#ffe08a', 1],
@@ -19,6 +21,10 @@ export const CHEVRON = cell(1024, 192, 256, 128), STRIPE = [cell(1280, 192, 128,
 const ROOMS = [[1536, 0, 512, 208], [1536, 208, 512, 208], [0, 512, 448, 256]] as const;
 export const ROOM = ROOMS.map(([x, y, w, h]) => cell(x, y, w, h)), FIGURE = Array.from({ length: 4 }, (_, i) => cell(448 + i * 112, 512, 112, 256));
 export const LEAF = [cell(896, 512, 256, 256), cell(1152, 512, 256, 256)];
+/** Conifers drawn as cut-out pictures for crossed cards: two firs (tiers of drooping needle sprays) and a cypress (a dense flame), in greys the
+ *  vertex colour tints; and a tuft of grass for the verges. The dressing atlas has no room left, so they live in a picture of their own (vegAtlas),
+ *  addressed by u past 1: the dressing shader samples it there (shader.ts face). */
+export const FIR: Cell[] = [vcell(0), vcell(1)], CYPRESS = vcell(2), TUFT = vcell(3);
 /** Old brick in courses; a louvred shutter leaf (grey, painted by the vertex colour). */
 export const BRICK = cell(1920, 512, 128, 256), LOUVRE = cell(1984, 768, 64, 192, 1);
 export const RAIL = cell(1408, 512, 512, 128), CONCRETE = cell(1408, 640, 512, 128), TILES = cell(0, 768, 256, 256), CRATE = cell(256, 768, 128, 128), STAR = cell(512, 768, 256, 256), PLANT = cell(768, 768, 256, 128), FLAG = cell(1024, 768, 192, 128), LITTER = cell(1024, 896, 256, 128), SIMIT = cell(1280, 768, 128, 128), CART = cell(1280, 896, 256, 64), BOARD = cell(1536, 768, 256, 256), PANE = [cell(1792, 768, 96, 192, 1), cell(1888, 768, 96, 192, 1)];
@@ -65,6 +71,39 @@ const leaves = (c: CanvasRenderingContext2D, x: number, y: number, r: Rnd): void
   for (let i = 0; i < 430; i++) { const f = i / 430, l = lobes[Math.floor(r() * 7)], a = r() * 6.283, g = Math.sqrt(-2 * Math.log(1 - r() * 0.93)) * l.s * 0.52, px = x + 128 + Math.cos(l.a) * l.d + Math.cos(a) * g, py = y + 128 + Math.sin(l.a) * l.d * 0.9 + Math.sin(a) * g, s = 5 + r() * 6; if (Math.hypot(px - x - 128, py - y - 128) > 114) continue;
     const v = 0.38 + f * 0.5 + r() * 0.22, dry = r() < 0.12; c.fillStyle = dry ? `rgb(${160 * v},${120 * v},${64 * v})` : `rgb(${(112 + r() * 30) * v},${130 * v},${72 * v})`; c.save(); c.translate(px, py); c.rotate(r() * 6.3); c.scale(1, 0.55 + r() * 0.45); c.beginPath(); for (let k = 0; k < 10; k++) { const q = (k / 10) * 6.283, z = s * (k % 2 ? 0.52 : 1); c.lineTo(Math.cos(q) * z, Math.sin(q) * z); } c.fill(); c.strokeStyle = '#0003'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(-s * 0.8, 0); c.lineTo(s * 0.8, 0); c.stroke(); c.restore(); }
 };
+
+/** A conifer, 128 x 192, its foot at the bottom middle. kind 0 and 1: a fir, tier on tier of needle sprays drooping from the trunk, ragged at
+ *  every edge, darker inside and underneath, lit at the tips; 2: a cypress, a tight flame of upturned sprays. Grey: the vertex colour greens it. */
+const conifer = (c: CanvasRenderingContext2D, x: number, y: number, r: Rnd, kind: number): void => {
+  c.save(); c.beginPath(); c.rect(x + 1, y + 1, 126, 190); c.clip(); const cx = x + 64, foot = y + 190, top = y + 6;
+  const spray = (px: number, py: number, len: number, a: number, v: number): void => { // one spray: a twig and the needles off it
+    c.strokeStyle = `rgb(${v * 0.62},${v * 0.62},${v * 0.6})`; c.lineWidth = 1.4; c.beginPath(); c.moveTo(px, py); const ex = px + Math.cos(a) * len, ey = py + Math.sin(a) * len; c.lineTo(ex, ey); c.stroke();
+    for (let k = 0; k < len * 1.6; k++) { const f = k / (len * 1.6), qx = px + (ex - px) * f, qy = py + (ey - py) * f, n = (r() - 0.5) * 2, w = 3 + (1 - f) * 4 + r() * 3, l = v * (0.75 + f * 0.45 + r() * 0.2);
+      c.strokeStyle = `rgb(${Math.min(255, l)},${Math.min(255, l * 1.02)},${Math.min(255, l * 0.95)})`; c.lineWidth = 1 + r() * 0.8; c.beginPath(); c.moveTo(qx, qy); c.lineTo(qx + Math.cos(a + 1.3 * n + 0.6) * w, qy + Math.sin(a + 1.3 * n + 0.6) * w + 2); c.stroke(); } };
+  if (kind < 2) {
+    c.fillStyle = 'rgb(70,58,46)'; c.fillRect(cx - 3, top + 40, 6, foot - top - 40); // the trunk shows between the tiers low down
+    const tiers = 11 + kind * 2; for (let t = 0; t < tiers; t++) { const f = t / (tiers - 1), py = top + 6 + f * (foot - top - 22) + (r() - 0.5) * 4, reach = 6 + f * 54 + (r() - 0.5) * 8, v = 120 + (1 - f) * 40 + r() * 30;
+      for (const side of [-1, 1]) for (let k = 0; k < 3 + Math.floor(f * 3); k++) { const a = (side < 0 ? Math.PI : 0) + side * (0.35 + f * 0.25 + r() * 0.35) + (r() - 0.5) * 0.2; spray(cx + side * (r() * 3), py + k * 2, reach * (0.55 + r() * 0.5), a, v * (0.8 + k * 0.08)); }
+      for (let k = 0; k < 2; k++) spray(cx + (r() - 0.5) * reach * 0.6, py, reach * 0.4, Math.PI / 2 + (r() - 0.5) * 1.2, v * 0.6); } // the dark inside of the tier
+    spray(cx, top + 14, 12, -Math.PI / 2, 190); // the leader
+  } else {
+    for (let i = 0; i < 520; i++) { const f = r(), py = top + f * (foot - top - 12), half = 7 + 24 * Math.sin(Math.min(1, f * 1.25) * Math.PI * 0.62) * (0.85 + r() * 0.3), px = cx + (r() - 0.5) * 2 * half, v = 80 + r() * 70 + (Math.abs(px - cx) / half) * 40;
+      spray(px, py, 5 + r() * 7, -Math.PI / 2 + (px - cx) / half * 0.5 + (r() - 0.5) * 0.6, v); } }
+  c.restore();
+};
+/** A tuft of verge grass, 128 x 192 with the blades in the lower half: long curving blades in mixed greys, a few seed heads. */
+const tuft = (c: CanvasRenderingContext2D, x: number, y: number, r: Rnd): void => {
+  c.save(); c.beginPath(); c.rect(x + 1, y + 1, 126, 190); c.clip(); const foot = y + 190;
+  for (let i = 0; i < 160; i++) { const bx = x + 16 + r() * 96, h = 30 + r() * 62, lean = (r() - 0.5) * 50, v = 90 + r() * 120;
+    c.strokeStyle = `rgb(${v},${v * 1.02},${v * 0.9})`; c.lineWidth = 1.2 + r() * 1.6; c.beginPath(); c.moveTo(bx, foot); c.quadraticCurveTo(bx + lean * 0.3, foot - h * 0.6, bx + lean, foot - h); c.stroke();
+    if (r() < 0.06) { c.fillStyle = `rgb(${v * 1.1},${v},${v * 0.75})`; c.beginPath(); c.ellipse(bx + lean, foot - h - 3, 2, 5, lean * 0.01, 0, 7); c.fill(); } }
+  c.restore();
+};
+
+let veg: THREE.CanvasTexture | undefined;
+/** The vegetation cards: two firs, a cypress and a tuft of grass, 128 x 192 each, drawn once. */
+export const vegAtlas = (): THREE.CanvasTexture => veg ??= (() => { const r = seeded(4242), t = new THREE.CanvasTexture(canvas(512, 192, c => { conifer(c, 0, 0, r, 0); conifer(c, 128, 0, r, 1); conifer(c, 256, 0, r, 2); tuft(c, 384, 0, r); }));
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; })();
 
 /** One wide board with the district's own name, for the gates and bridges over its road (a free strip under the shop rooms). */
 export const DISTRICT = cell(1536, 416, 512, 64);

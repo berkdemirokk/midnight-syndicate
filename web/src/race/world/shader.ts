@@ -2,7 +2,7 @@
 import { HUE } from './span';
 import * as THREE from 'three';
 import { LAMP_D, LAMP_I, LAMP_RGB, LAMP_Y, WHITE, type Cell, type Layout } from './kit';
-import { BOARD, BRICK, CONCRETE, PANE, ROOM } from './atlas';
+import { BOARD, BRICK, CONCRETE, PANE, ROOM, vegAtlas } from './atlas';
 import { hourOf, hr, shBox, shMap, vec } from './hour';
 import type { PlaceId, Time } from '../place';
 export { shBox, shMap };
@@ -81,7 +81,8 @@ const surfaceGLSL = (): string => `
     float up=1.-smoothstep(.2,.4,abs(N.y)),mw=up*max(w,inCell(${box(BOARD)}))*near, grain=clamp((.82+.36*texture2D(nz,q*.83).g)*(.72+.56*texture2D(nz,q*.047).r),.7,1.2);
     return mix(vec3(1.),f*k,w*(1.-.5*pale))*mix(1.,grain,mw); } // white paint shows every stain at full strength, so it gets fewer
   // Old brick keeps its size on any wall: the picture is 1.2 by 2.4 metres, repeated, however large the face it is put on
-  vec4 face(vec3 N){ vec4 c=${box(BRICK)}; if(inCell(c)<.5||abs(N.y)>.5) return texture2D(map,vU); vec2 k=vec2(1.2,2.4), q=vec2(dot(wP.xz,normalize(vec2(-N.z,N.x))),wP.y)/k; return textureGrad(map,c.xy+(.03+.94*fract(q))*(c.zw-c.xy),dFdx(q)*(c.zw-c.xy),dFdy(q)*(c.zw-c.xy)); }
+  uniform sampler2D veg;
+  vec4 face(vec3 N){ if(vU.x>1.) return texture2D(veg,vU-vec2(1.,0.)); /* the vegetation cards */ vec4 c=${box(BRICK)}; if(inCell(c)<.5||abs(N.y)>.5) return texture2D(map,vU); vec2 k=vec2(1.2,2.4), q=vec2(dot(wP.xz,normalize(vec2(-N.z,N.x))),wP.y)/k; return textureGrad(map,c.xy+(.03+.94*fract(q))*(c.zw-c.xy),dFdx(q)*(c.zw-c.xy),dFdy(q)*(c.zw-c.xy)); }
   // Shop glass: the drawn room stands a metre behind it, so it slides as the car goes by; past its edge is the side of the room
   vec4 behind(vec3 N,out float room,out float edge){ vec4 c=${box(ROOM[0])}; room=inCell(c); if(room<.5){ c=${box(ROOM[1])}; room=inCell(c); } if(room<.5){ c=${box(ROOM[2])}; room=inCell(c); }
     vec3 d1=dFdx(wP),d2=dFdy(wP); vec2 t1=dFdx(vU),t2=dFdy(vU); vec3 p1=cross(N,d1),p2=cross(d2,N); float det=dot(d1,p2); edge=0.;
@@ -112,7 +113,7 @@ const sunFragment = (): string => `uniform sampler2D map; varying vec2 vU; varyi
 /** Everything whose light is baked into its vertices. `gloss` adds a night-street reflection for glass and car paint. */
 /** air: share of the night's haze this surface takes (the boats out on the strait must read from far off). */
 export const dressMaterial = (map: THREE.Texture, air = 1): THREE.ShaderMaterial => new THREE.ShaderMaterial({
-  uniforms: { map: { value: map }, nz: { value: noise }, uT: time, shMap, shBox }, side: THREE.DoubleSide, alphaToCoverage: true,
+  uniforms: { map: { value: map }, veg: { value: vegAtlas() }, nz: { value: noise }, uT: time, shMap, shBox }, side: THREE.DoubleSide, alphaToCoverage: true,
   vertexShader: hr.sun ? sunVertex : `attribute vec4 color; attribute vec4 gloss; ${LEVEL} uniform float uT; varying vec2 vU; varying vec3 vC,vN,wP; varying float vG,vO;
     void main(){ hlLev=levelOf(gloss.w); vU=uv; vC=color.rgb*(color.a*color.a*16.); vN=normal; vG=gloss.x; vO=gloss.z; vec4 w=modelMatrix*vec4(position,1.); if(gloss.y>0.){ float f=w.x*.7+w.z*.9; w.xyz+=gloss.y*.5*vec3(sin(uT*1.9+f)+.5*sin(uT*4.3+f*2.7),.35*sin(uT*2.7+f*1.6),cos(uT*1.6+f)+.5*sin(uT*5.1+f*2.1)); } wP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
   fragmentShader: hr.sun ? sunFragment() : `uniform sampler2D map,shMap; uniform vec4 shBox; varying vec2 vU; varying vec3 vC,vN,wP; varying float vG,vO; ${HAZE} ${surfaceGLSL()}
@@ -145,7 +146,12 @@ export const bridgeMaterial = (): THREE.ShaderMaterial => bridgeMat && bridgeHaz
       vec2 rel=wP.xz-vec2(${f(-128)},${f(-285)}); vec2 along=vec2(${f(-Math.cos((37 * Math.PI) / 180))},${f(-Math.sin((37 * Math.PI) / 180))}); float x=dot(rel,along), ph=x/1074.;
       float broad=abs(dot(N.xz,along)), edge=k<.5&&wide>0.?clamp((.45-min(u,wide-u))/max(fwidth(u),1e-3)+.5,0.,1.)*min(1.,.6/max(fwidth(u),1e-3)):0.;
       float plates=k<.5?max(seam(y,8.5),.6*seam(u-wide*.5,30.)):0.;
-      ${hr.sun ? `vec3 A=k<.5?vec3(.42,.43,.45):k<1.5?vec3(.10,.105,.115):vec3(.27,.25,.22); A*=1.-.3*plates; vec3 c=A*(ambient(N)+SUNC*max(dot(N,SUND),0.));
+      ${hr.sun ? `vec3 A=k<.5?vec3(.47,.48,.5):k<1.5?vec3(.10,.105,.115):vec3(.30,.28,.25);
+      // by day: each steel plate its own shade, rust and grime run down from every seam and gather low, the edges of each leg catch the light; the concrete mottled and stained
+      float pid=fract(sin(dot(floor(vec2(u/3.1,y/8.5)),vec2(12.99,78.23)))*43758.5), streak=smoothstep(.45,.95,texture2D(nz,vec2(u*.31+wP.x*.007,y*.0045)).r)*(.55+.45*smoothstep(0.,4.,mod(y,8.5)));
+      if(k<.5){ A*=(.9+.18*pid)*(1.-.22*streak)*(1.-.18*exp(-max(y,0.)/22.)); A=mix(A,vec3(.36,.24,.17),.16*streak*step(.6,pid)); A*=1.+.22*edge; A*=1.-.45*plates; }
+      else if(k>1.5){ float m=texture2D(nz,wP.xz*.05+vec2(0.,y*.03)).g; A*=(.78+.4*m)*(1.-.25*streak); }
+      vec3 c=A*(ambient(N)+SUNC*max(dot(N,SUND),0.));
       gl_FragColor=vec4(haze(c,wP),1.); }` : `vec3 col=hue(ph,uT), c=vec3(.006,.009,.020)*(.7+.6*max(N.y,0.));
       if(k<.5){ // cones of flood light standing on the foot and on each cross beam: pale at the lamp, spreading and sinking into the deep colour
         float m=u/max(wide,.1), lit=.11, hot=0.; for(int i=0;i<4;i++){ float b=i==0?3.5:i==1?58.:i==2?115.5:161.5, h=y-b; if(h<0.) continue;

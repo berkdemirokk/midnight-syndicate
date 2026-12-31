@@ -102,7 +102,7 @@ export class Field {
         const sf = t.fwd(near.s), side = Math.sign(near.d) || 1, beyond = Math.abs(near.d) - 7.5 - place.walk, what = openAt(sf, side);
         if (lands.length ? !lands.some(p => inside(p, x, z)) : what === 'water' && beyond > 0) water[k] = 1;
         if (land.shape === 'road' && beyond <= deck) { fixed[k] = 1; if (water[k]) water[k] = 2; }
-        if (land.shape === 'road') v = (rise(sf) + (beyond > 0 ? Math.max(-55, Math.min(34, beyond * (what === 'drop' ? -1.1 : what === 'rock' ? 1 : what === 'water' ? 0 : 0.22))) : 0)) * Math.min(1, Math.min(i, j, nx - 1 - i, nz - 1 - j) / 16); // down to nothing at the grid's edge
+        if (land.shape === 'road') v = (rise(sf) + (beyond > 0 ? Math.max(-55, Math.min(34, (what === 'rock' ? Math.max(0, beyond - CELL) : beyond) * (what === 'drop' ? -1.1 : what === 'rock' ? 1 : what === 'water' ? 0 : 0.22))) : 0)) * Math.min(1, Math.min(i, j, nx - 1 - i, nz - 1 - j) / 16); // down to nothing at the grid's edge; a rock face only starts a cell back from the verge, so the slope's 12 m tiles never lie over the road's edge
       }
       h[k] = water[k] === 1 ? 0 : v;
     }

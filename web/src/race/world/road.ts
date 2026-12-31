@@ -66,7 +66,7 @@ const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, r
         float skid=vK.z*exp(-dl*dl*38.)*smoothstep(.42,.6,run+(Y.g-.5)*.25); diffuseColor.rgb*=1.-.55*skid*(1.-paint*.5)*step(abs(vK.x),7.5); } diffuseColor.rgb*=mix(${hr.sun ? '1.' : '.8'},.45,damp)*mix(1.,.62,pud); rgh=mix(.42+M.g*.5,.34,damp);${setts(lay)}${hr.snow ? ROAD_SNOW : ''}`
       : kind === 'pave' && lay.place.street.wild ? `
       vec4 Z=texture2D(nz,wP.xz*.031+.2),Y=texture2D(nz,wP.xz*.41); pud=0.; damp=.0; /* a gravel verge: grit and stones, no kerb, no paint */
-      diffuseColor.rgb=vec3(.36,.33,.29)*(.62+.55*Y.b+.25*(Z.g-.5))*${hr.sun ? "1." : ".3"}; rgh=.95;${hr.snow ? PAVE_SNOW : ''}`
+      diffuseColor.rgb=vec3(.36,.33,.29)*(.62+.55*Y.b+.25*(Z.g-.5))*${hr.sun ? "1." : ".62"}; rgh=.95;${hr.snow ? PAVE_SNOW : ''}`
       : kind === 'pave' ? `
       vec4 Z=texture2D(nz,wP.xz*.027+.4),Y=texture2D(nz,wP.xz*.17); float e=abs(vK.x)-${H.toFixed(1)},water=(Z.r-.5)*.7+(Y.g-.5)*.36,off=step(.6,abs(vK.x)-${H.toFixed(1)});
       // Joints are what is darker than its surroundings in the drawing; water sits in them long after the faces have drained

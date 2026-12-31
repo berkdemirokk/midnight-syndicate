@@ -2,6 +2,7 @@
  *  into the mountain, a galvanised guard rail over every drop. Built along the lap from place.open; the land itself comes from hills.ts. */
 import * as THREE from 'three';
 import { BEND, H, hex, seeded, type Layout, type Look, type RGB } from './kit';
+import { CYPRESS, FIR, TUFT } from './atlas';
 import { hr } from './hour';
 import type { Pair } from './dress';
 import { inside, straitLands } from './hills';
@@ -10,17 +11,17 @@ const BARK: Look = { c: hex(0x4a3828) }, RAIL: Look = { c: hex(0xa9aeb1), gloss:
 const NEEDLES: RGB[] = [0x1d3622, 0x24402a, 0x2b4a2c, 0x203a2e, 0x31512f].map(hex);
 const STONE: RGB[] = [0x7f7b72, 0x6f6b63, 0x8b867b, 0x5f5c56].map(hex);
 
-/** A fir: a trunk and three tiers of drooping boughs, each a little darker underneath and turned its own way; far off, one long cone.
- *  snow: 0 to 1, how white the boughs are (high on the mountain). */
+/** A fir: a short trunk under two or three crossed cards cut to a fir's ragged silhouette (atlas FIR), each turned its own way so the crown
+ *  has depth from every side; a cypress the same with its tight flame (CYPRESS). Far off, two cards. Each tree its own shade; snow (0 to 1)
+ *  whitens the boughs high on the mountain; at night the needles catch a little moonlight. Far fewer triangles than modelled tiers. */
 const fir = (b: Pair['near'], r: () => number, full: boolean, size: number, snow = 0, town = false): void => {
-  const base = NEEDLES[Math.floor(r() * NEEDLES.length)], c: RGB = [base[0] + (0.86 - base[0]) * snow, base[1] + (0.9 - base[1]) * snow, base[2] + (0.94 - base[2]) * snow];
-  const j = 0.88 + r() * 0.26, k: Look = { c: [c[0] * j, c[1] * j * (0.97 + r() * 0.06), c[2] * j], glow: hr.sun ? 0 : 0.07 + 0.2 * snow }, under: Look = { c: [c[0] * 0.5, c[1] * 0.56, c[2] * 0.52] }, tip: Look = { c: [Math.min(1, c[0] * 1.35 + 0.03), Math.min(1, c[1] * 1.3 + 0.03), Math.min(1, c[2] * 1.18 + 0.01)], glow: hr.sun ? 0 : 0.1 + 0.2 * snow };
-  // each tree its own shade; the boughs dark underneath, mid-green along the slope and light where their tips catch the sky; at night the tops catch the moon
-  if (!full) { b.lathe([[2.3 * size, 0.8 * size], [1.1 * size, 5.5 * size], [0, 10.4 * size]], 5, j => (j ? k : under)); return; }
-  if (town) { b.box(0.3 * size, 1.4 * size, 0.3 * size, 0, 0.7 * size, 0, BARK, 'lrfk'); b.lathe([[0.9 * size, 0.9 * size], [1.35 * size, 3.2 * size], [1.0 * size, 8.5 * size], [0, 12.5 * size]], 7, j => (j < 1 ? under : j < 2 ? k : tip)); return; } // a cypress, as in the gardens and graveyards along the strait
-  b.box(0.34 * size, 2.2 * size, 0.34 * size, 0, 1.1 * size, 0, BARK, 'lrfk');
-  for (const [r0, y0, h] of [[2.6, 1.4, 4.6], [2.0, 3.9, 4.0], [1.35, 6.3, 3.9]] as const) { const w = (0.85 + r() * 0.3) * r0 * size, y = y0 * size, hh = h * size, u = b.part(0, 0, 0, r() * 6.28, (r() - 0.5) * 0.08);
-    b.lathe([[w * 0.82, y - 0.35 * size], [w, y], [w * 0.42, y + hh * 0.5], [0, y + hh]], 6, j => (j < 1 ? under : j < 2 ? k : tip)); u(); }
+  const base = NEEDLES[Math.floor(r() * NEEDLES.length)], j = (0.88 + r() * 0.3) * 2.15, g = 0.97 + r() * 0.06;
+  const c: RGB = [(base[0] + (0.86 - base[0]) * snow) * j, (base[1] + (0.9 - base[1]) * snow) * j * g, (base[2] + (0.94 - base[2]) * snow) * j];
+  const k: Look = { c, cell: town ? CYPRESS : FIR[Math.floor(r() * 2)], glow: hr.sun ? 0 : 0.07 + 0.2 * snow }, W = (town ? 1.55 : 2.9) * size * (0.9 + r() * 0.2), Hh = (town ? 12.5 : 10.6) * size * (0.92 + r() * 0.16);
+  if (full) b.box(0.3 * size, 1.2 * size, 0.3 * size, 0, 0.6 * size, 0, BARK, 'lrfk');
+  const n = full ? (town ? 2 : 3) : 2, turn = r() * Math.PI;
+  for (let i = 0; i < n; i++) { const a = turn + (i / n) * Math.PI, cx = Math.cos(a) * W, sz = Math.sin(a) * W, y0 = full ? 0.15 * size : 0.5 * size;
+    b.quad([-cx, y0, sz], [cx, y0, -sz], [cx, y0 + Hh, -sz], [-cx, y0 + Hh, sz], k); }
 };
 
 export const wild = (lay: Layout, pick: (s: number) => Pair): void => {
@@ -36,6 +37,12 @@ export const wild = (lay: Layout, pick: (s: number) => Pair): void => {
       t.near(w.x, w.z, -1, near); const kk = t.k[Math.floor(near.s / t.step) % t.n]; if (Math.abs(near.d) - edge < (Math.abs(kk) > 1 / 45 && kk * near.d > 0 ? 11 : 2.2)) return; // only a hairpin's inside is kept clear
       for (const [b, full] of [[p.near, k === 0 || (mountain && k === 1 && what === 'forest')], [p.far, false]] as const) { const q = seeded(seed); b.at(s, d, 0, q() * 6.28); fir(b, q, full, size, white, !mountain); } } });
   }
+  // Grass on the verges: tufts in clumps, a bare earth patch under some, thinning away from the road; near the road only, where the eye is
+  const TUFTED: Look = { c: [0.46, 0.62, 0.3], cell: TUFT }, DRY: Look = { c: [0.78, 0.7, 0.42], cell: TUFT }, EARTH: Look = { c: hex(0x4e4232) };
+  for (const sd of [-1, 1]) for (let s = 0; s < L; s += 1.7) { const what = lay.open(s, sd); if (!mountain && what !== 'forest' && what !== 'drop') continue; if (!mountain && lay.t.place === 'galata') continue;
+    const near = r() < 0.5 ? 0.4 + r() * 1.6 : 1.5 + r() * 6, d = sd * (edge + near), p = pick(s), w = 0.4 + r() * 0.5, h = 0.32 + r() * 0.4, look = r() < 0.14 ? DRY : TUFTED, a = r() * Math.PI;
+    if (r() < 0.3) { p.near.at(s, d, 0.03, r() * 6.28); p.near.quad([-w * 1.6, 0, -w], [w * 1.6, 0, -w], [w * 1.6, 0, w], [-w * 1.6, 0, w], EARTH); }
+    for (let i = 0; i < 2; i++) { const q = a + i * Math.PI / 2, cx = Math.cos(q) * w, sz = Math.sin(q) * w; p.near.at(s, d, 0); p.near.quad([-cx, -0.05, sz], [cx, -0.05, -sz], [cx, h * 2, -sz], [-cx, h * 2, sz], look); } }
   if (!mountain) return;
   // Rock face along the cut: broken slabs of stone leaning back from the verge, each turned its own way, a lower ledge in front now and then
   for (const sd of [-1, 1]) for (let s = 0; s < L; s += 2.6 + r() * 1.4) if (lay.open(s, sd) === 'rock') {
@@ -52,7 +59,7 @@ export const wild = (lay: Layout, pick: (s: number) => Pair): void => {
   const LINE: Look = { c: hex(0xe8e8e2), glow: hr.sun ? 0.15 : 0.5 }, MARK: Look = { c: hex(0xe6e6e0), glow: hr.sun ? 0 : 0.25 }, REFLECT_R: Look = { c: [1, 0.25, 0.12], glow: 1.6 }, REFLECT_W: Look = { c: [1, 0.95, 0.8], glow: 1.6 };
   // So the edge of the road reads at night: a solid white line along each edge, and every 20 m a white marker post with its reflector
   // (red on the right, white on the left, as on mountain roads), which the headlights pick out far ahead
-  for (let s = 0; s < L; s += 3) { const q = pick(s + 1.5); for (const sd of [-1, 1]) { const e = sd * (t.halfAt(s + 1.5) - 0.35); for (const b of [q.near, q.far]) { b.at(s + 1.5, e); b.box(0.16, 0.02, 3.05, 0, 0.02, 0, LINE, 't'); } } }
+  for (let s = 0; s < L; s += 3) { const q = pick(s + 1.5); for (const sd of [-1, 1]) { const e = sd * (H - 0.5); /* track coordinates: the kerb is at H whatever the road's width */ for (const b of [q.near, q.far]) { b.at(s + 1.5, e); b.box(0.16, 0.02, 3.05, 0, 0.02, 0, LINE, 't'); } } }
   for (const sd of [-1, 1]) for (let s = sd > 0 ? 0 : 10; s < L; s += 20) { const q = pick(s), d = sd * (H + 0.45);
     q.near.at(s, d); q.near.box(0.12, 1.0, 0.12, 0, 0.5, 0, MARK, 'lrfkt'); q.near.box(0.13, 0.16, 0.13, 0, 0.82, 0, sd > 0 ? REFLECT_R : REFLECT_W, 'lrfk');
     q.far.at(s, d); q.far.box(0.12, 1.0, 0.12, 0, 0.5, 0, MARK, 'f'); q.far.box(0.13, 0.16, 0.13, 0, 0.82, 0, sd > 0 ? REFLECT_R : REFLECT_W, 'fk');

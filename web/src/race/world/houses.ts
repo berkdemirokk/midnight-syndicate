@@ -84,7 +84,7 @@ const relief = (): string => `float bump=dot(a-texture2D(day,vU+vec2(0.,.0016)).
  *  lime plaster, warm terracotta, ochre and rose, streaked by the rain. Elsewhere the paint stays as it is. */
 const WEAR: Partial<Record<string, string>> = {
   beyoglu: '{ float g=dot(a,vec3(.3,.45,.25)); a=mix(a,mix(vec3(g)*vec3(.96,.90,.82),a,.3)*(.6+.12*z.r),up); }',
-  galata: '{ float g=dot(a,vec3(.3,.45,.25)); vec3 hue=hs.y<.3?vec3(1.18,.66,.46):hs.y<.55?vec3(1.16,.92,.52):hs.y<.8?vec3(1.12,.76,.68):vec3(1.1,1.,.82); a=mix(a,g*hue*(.95+.3*z.b*z2.g),up*.8); a*=1.-.22*up*smoothstep(.5,0.,fract(vF.x*.31+z.r*.6))*smoothstep(1.5,9.,y); }', // warm lime plaster in terracotta, ochre, rose and cream, worn and streaked
+  galata: '{ float g=dot(a,vec3(.3,.45,.25)); vec3 hue=hs.y<.3?vec3(1.3,.68,.42):hs.y<.55?vec3(1.3,1.02,.5):hs.y<.8?vec3(1.22,.8,.72):vec3(1.22,1.14,.9); a=mix(a,max(g,.42)*hue*(1.05+.3*z.b*z2.g),up*.85); a*=1.-.22*up*smoothstep(.5,0.,fract(vF.x*.31+z.r*.6))*smoothstep(1.5,9.,y); }', // warm lime plaster in terracotta, ochre, rose and cream, worn and streaked
 };
 const sunFront = (wear = ''): string => `uniform sampler2D day,night; varying vec2 vU,vA; varying vec4 vF; varying vec3 wP; ${HAZE} ${sunGLSL()}
   vec3 h3(vec3 p){ return fract(sin(vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6))))*43758.5453); }
