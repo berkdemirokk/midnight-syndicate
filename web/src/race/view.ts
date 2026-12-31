@@ -190,8 +190,8 @@ export class RaceView {
   }
   /** Speed blur from 120 km/h, more on nitro, never over the player's car; the grade is stronger by sun, which is flat without it. */
   private finish(me: CarSim): void {
-    const blur = this.calm || this.moment || me.done ? 0 : smooth((me.speed - 33) / 42) * 0.019 + this.views[this.views.length - 1].fx.boost * 0.014; look.uBlur.value = blur;
-    look.uGrade.value = hr.sun ? 0.3 : 0.19; look.uSoft.value = hr.time === 'day' ? 0.14 : 0.26; look.uSharp.value = 0.35; look.uGrain.value = this.calm || settings.battery ? 0 : 0.01 + (this.t * 7.3) % 1;
+    const blur = this.calm || this.moment || me.done ? 0 : smooth((me.speed - 30) / 40) * 0.026 + this.views[this.views.length - 1].fx.boost * 0.02; look.uBlur.value = blur;
+    look.uGrade.value = hr.grade; look.uSoft.value = hr.time === 'day' ? 0.14 : 0.26; look.uSharp.value = 0.35; look.uGrain.value = this.calm || settings.battery ? 0 : 0.01 + (this.t * 7.3) % 1;
     look.uLens.value = settings.battery ? 0 : this.moment ? 0.02 : me.done ? 0.014 * smooth((this.t - this.doneAt) / 2.5) : 0; if (!me.done) this.doneAt = this.t;
     if (settings.camera === 'bonnet') { look.uKeep.value.set(0.5, 0, 0.8, 0.3); return; }
     const root = this.views[this.views.length - 1].root; seen(this.at.set(root.position.x, 0.6 + me.y, root.position.z), cam).project(cam);
@@ -321,9 +321,9 @@ export class RaceView {
     const high = 1.96 + (far ? 0.4 : 0) - rush * (calm ? 0.12 : 0.42) + this.lift * 1.15 - this.flying * 0.45;
     // In the air the camera sinks below the car's flight and looks up after it
     this.hop += (me.y - this.hop) * ease(7, dt);
-    let px = me.x + yx * back + yz * this.side, py = high + this.hop * (0.4 + this.flying * 0.18), pz = me.z + yz * back - yx * this.side;
+    let px = me.x + yx * back + yz * this.side, py = high + this.hop * (0.4 + this.flying * 0.18) + (calm || settings.battery ? 0 : fast * (Math.sin(this.t * 41) * 0.011 + Math.sin(this.t * 67 + 1.3) * 0.007)), pz = me.z + yz * back - yx * this.side; // at speed the road's own roughness comes up through the camera
     let ax = me.x - yx * 7 + yz * this.into, ay = 0.92 - fast * 0.1 + this.hop * (0.8 + this.flying * 0.2), az = me.z - yz * 7 - yx * this.into;
-    let fov = 51 + (calm ? 0 : 5 * tunnelAt(T.place, T.fwd(me.s)) * fast) /* a tunnel stretches past the lens */ + rush * (calm ? 6 : 17) + (me.boosting ? (calm ? 2 : 6) : 0) + (me.burst > 0 && !calm ? 6 : 0) + this.flying * 8 + this.punch.x * 5;
+    let fov = 51 + (calm ? 0 : 5 * tunnelAt(T.place, T.fwd(me.s)) * fast) /* a tunnel stretches past the lens */ + rush * (calm ? 6 : 21) + (me.boosting ? (calm ? 2 : 9) : 0) + (me.burst > 0 && !calm ? 6 : 0) + this.flying * 8 + this.punch.x * 5;
 
     // Before the start, two shots with a cut, so the lens never passes a body: down the grid from ahead of it into the cars' lamps, then up behind our car into the chase seat
     let u = this.introFor ? (R.clock - this.gridAt) / this.introFor : 1;

@@ -14,12 +14,13 @@ const STONE: RGB[] = [0x7f7b72, 0x6f6b63, 0x8b867b, 0x5f5c56].map(hex);
  *  snow: 0 to 1, how white the boughs are (high on the mountain). */
 const fir = (b: Pair['near'], r: () => number, full: boolean, size: number, snow = 0, town = false): void => {
   const base = NEEDLES[Math.floor(r() * NEEDLES.length)], c: RGB = [base[0] + (0.86 - base[0]) * snow, base[1] + (0.9 - base[1]) * snow, base[2] + (0.94 - base[2]) * snow];
-  const k: Look = { c, glow: hr.sun ? 0 : 0.07 + 0.2 * snow }, under: Look = { c: [c[0] * 0.62, c[1] * 0.66, c[2] * 0.62] }; // at night the tops catch the moon, so a tier reads against the one below
+  const j = 0.88 + r() * 0.26, k: Look = { c: [c[0] * j, c[1] * j * (0.97 + r() * 0.06), c[2] * j], glow: hr.sun ? 0 : 0.07 + 0.2 * snow }, under: Look = { c: [c[0] * 0.5, c[1] * 0.56, c[2] * 0.52] }, tip: Look = { c: [Math.min(1, c[0] * 1.35 + 0.03), Math.min(1, c[1] * 1.3 + 0.03), Math.min(1, c[2] * 1.18 + 0.01)], glow: hr.sun ? 0 : 0.1 + 0.2 * snow };
+  // each tree its own shade; the boughs dark underneath, mid-green along the slope and light where their tips catch the sky; at night the tops catch the moon
   if (!full) { b.lathe([[2.3 * size, 0.8 * size], [1.1 * size, 5.5 * size], [0, 10.4 * size]], 5, j => (j ? k : under)); return; }
-  if (town) { b.box(0.3 * size, 1.4 * size, 0.3 * size, 0, 0.7 * size, 0, BARK, 'lrfk'); b.lathe([[0.9 * size, 0.9 * size], [1.35 * size, 3.2 * size], [1.0 * size, 8.5 * size], [0, 12.5 * size]], 6, j => (j < 1 ? under : k)); return; } // a cypress, as in the gardens and graveyards along the strait
+  if (town) { b.box(0.3 * size, 1.4 * size, 0.3 * size, 0, 0.7 * size, 0, BARK, 'lrfk'); b.lathe([[0.9 * size, 0.9 * size], [1.35 * size, 3.2 * size], [1.0 * size, 8.5 * size], [0, 12.5 * size]], 7, j => (j < 1 ? under : j < 2 ? k : tip)); return; } // a cypress, as in the gardens and graveyards along the strait
   b.box(0.34 * size, 2.2 * size, 0.34 * size, 0, 1.1 * size, 0, BARK, 'lrfk');
   for (const [r0, y0, h] of [[2.6, 1.4, 4.6], [2.0, 3.9, 4.0], [1.35, 6.3, 3.9]] as const) { const w = (0.85 + r() * 0.3) * r0 * size, y = y0 * size, hh = h * size, u = b.part(0, 0, 0, r() * 6.28, (r() - 0.5) * 0.08);
-    b.lathe([[w * 0.82, y - 0.35 * size], [w, y], [w * 0.42, y + hh * 0.5], [0, y + hh]], 6, j => (j < 2 ? under : k)); u(); }
+    b.lathe([[w * 0.82, y - 0.35 * size], [w, y], [w * 0.42, y + hh * 0.5], [0, y + hh]], 6, j => (j < 1 ? under : j < 2 ? k : tip)); u(); }
 };
 
 export const wild = (lay: Layout, pick: (s: number) => Pair): void => {

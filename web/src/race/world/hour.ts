@@ -9,11 +9,11 @@ const unit = (x: number, y: number, z: number): V => { const l = Math.hypot(x, y
  * wet: share of the night's water. hz: haze per metre. land: ground behind the houses.
  */
 const HOURS = {
-  night: { sun: false, dir: unit(-0.565, 0.328, -0.757), col: [0, 0, 0] as V, sky: [0, 0, 0] as V, ground: [0, 0, 0] as V, lamp: 1, wet: 1, hz: 0.00175, land: 0x0a0a0d, exposure: 1.15, bloom: 0.42, fog: 0x0c0b14 },
+  night: { sun: false, dir: unit(-0.565, 0.328, -0.757), col: [0, 0, 0] as V, sky: [0, 0, 0] as V, ground: [0, 0, 0] as V, lamp: 1, wet: 1, hz: 0.00175, land: 0x0a0a0d, exposure: 1.15, bloom: 0.42, fog: 0x0c0b14, grade: 0.19 },
   // Low over the far side of the water, ahead and left on the grid: fronts across the street catch it, the sea carries its path
-  sunset: { sun: true, dir: unit(-0.80, 0.20, -0.56), col: [2.9, 1.35, 0.45] as V, sky: [0.30, 0.38, 0.58] as V, ground: [0.36, 0.23, 0.16] as V, lamp: 0.8, wet: 0.45, hz: 0.0009, land: 0x2a1c1c, exposure: 1.1, bloom: 0.28, fog: 0x8a4a3c },
-  // High from the water, a little ahead on the grid: shade crosses half the street
-  day: { sun: true, dir: unit(-0.56, 0.72, -0.26), col: [3.5, 2.7, 1.75] as V, sky: [0.36, 0.47, 0.76] as V, ground: [0.40, 0.34, 0.27] as V, lamp: 0, wet: 0.2, hz: 0.0015, land: 0x6a665c, exposure: 0.95, bloom: 0.06, fog: 0x93acc8 },
+  sunset: { sun: true, dir: unit(-0.80, 0.20, -0.56), col: [2.9, 1.35, 0.45] as V, sky: [0.30, 0.38, 0.58] as V, ground: [0.36, 0.23, 0.16] as V, lamp: 0.8, wet: 0.45, hz: 0.0009, land: 0x2a1c1c, exposure: 1.1, bloom: 0.28, fog: 0x8a4a3c, grade: 0.3 },
+  // Mid-morning, from the water and a little ahead on the grid: long enough shade to model the fronts and seat the cars, less fill from the sky
+  day: { sun: true, dir: unit(-0.6, 0.56, -0.3), col: [3.75, 2.85, 1.85] as V, sky: [0.3, 0.42, 0.72] as V, ground: [0.36, 0.3, 0.24] as V, lamp: 0, wet: 0.2, hz: 0.0015, land: 0x6a665c, exposure: 0.95, bloom: 0.06, fog: 0x93acc8, grade: 0.44 },
 };
 export type Hour = (typeof HOURS)[Time] & { time: Time; rain: boolean; snow: boolean };
 export let hr: Hour = { ...HOURS.night, time: 'night', rain: false, snow: false };
@@ -21,7 +21,8 @@ export let hr: Hour = { ...HOURS.night, time: 'night', rain: false, snow: false 
 /** Each place's own light and air over the hour: the Bosphorus clear and blue off the water, Balat's warm dusty light between close fronts,
  *  the mountain's thin cold air that lets the valley show far off. Only the haze, the colours of sun, sky and ground and the exposure move. */
 const AIR: Partial<Record<PlaceId, Partial<Record<Time, Partial<Omit<Hour, 'time' | 'rain' | 'snow'>>>>>> = {
-  coast: { day: { hz: 0.0011, col: [3.6, 2.85, 1.95], sky: [0.34, 0.48, 0.82] }, sunset: { hz: 0.0008, col: [3.1, 1.4, 0.5] }, night: { hz: 0.0015, fog: 0x0a0d18 } },
+  // the Bosphorus by day: a lower morning sun for longer shade and modelled fronts, less fill from the sky, a firmer grade
+  coast: { day: { hz: 0.0011, dir: unit(-0.62, 0.5, -0.34), col: [3.9, 3.0, 2.0], sky: [0.27, 0.39, 0.7], ground: [0.33, 0.28, 0.22], grade: 0.48 }, sunset: { hz: 0.0008, col: [3.1, 1.4, 0.5] }, night: { hz: 0.0015, fog: 0x0a0d18 } },
   balat: { day: { hz: 0.0019, col: [3.7, 2.6, 1.5], ground: [0.46, 0.34, 0.24], exposure: 0.97 }, sunset: { col: [3.1, 1.3, 0.38], ground: [0.42, 0.24, 0.14] }, night: { hz: 0.0019, fog: 0x120c10 } },
   uludag: { day: { hz: 0.0007, col: [3.3, 2.95, 2.3], sky: [0.30, 0.45, 0.88], ground: [0.30, 0.34, 0.26], exposure: 0.92 }, sunset: { hz: 0.0006, col: [2.7, 1.45, 0.65], sky: [0.26, 0.36, 0.64] }, night: { hz: 0.0012, fog: 0x070a14 } },
 };
