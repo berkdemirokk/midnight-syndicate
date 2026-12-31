@@ -9,6 +9,7 @@ import { HAZE, lampGLSL, noise, shBox, shMap, sunGLSL, time } from './shader';
 import { hr } from './hour';
 import { tenants } from './tokyo';
 import { palazzo } from './italy';
+import { townhouse } from './streets';
 import { CITIES } from './cities';
 
 const GROUND = 4.7, V0 = GROUND / 14, DEPTH = 10.8;
@@ -175,6 +176,7 @@ const flank = (b: Bag, h: House, X: number, g: number, top: number, c: RGB, r: (
 
 /** Everything of a house that is not its photographic front. neon: lit signs that are drawn whole at every distance, where the place has them. */
 export const shell = (b: Bag, h: House, f: Fronts, neon: Bag): void => {
+  const style = b.lay.place.houses.style; if (style) { townhouse(b, h, style); return; } // a street with houses of its own (world/streets.ts)
   const city = CITIES[b.lay.t.place]; if (city) { city.house(b, neon, h); b.extra.length = 0; return; }
   if (b.lay.place.houses.tokyo) { tenants(b, neon, h); return; }
   if (b.lay.place.houses.italy) { palazzo(b, h); return; }

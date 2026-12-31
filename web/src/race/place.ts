@@ -39,7 +39,9 @@ export interface Place {
     /** Rendered Italian town houses over arched shops, and that town's own far shore (world/italy.ts). */
     italy?: 'napoli' | 'como';
     /** Frontage of a house built by the city's file: least width, and how much more it may be. */
-    front?: [number, number] };
+    front?: [number, number];
+    /** Houses of the street's own kind (world/streets.ts) in place of the shared fronts and kits. */
+    style?: 'napoli' | 'como' | 'roma' | 'glass' | 'galata' | 'bagdat' | 'yildirim' };
   /** Shares of pavement slots and shop fronts; garland: metres between strings of lights (0: none). wires: metres between the
    *  cables slung across the street from wall to wall, with concrete poles on the pavement (0: none). edge: what lines the bends,
    *  'barrier' (the default) the circuit's concrete barriers with chevrons, 'kerb' a residential street's high kerbs, steel bollards and a
@@ -97,8 +99,8 @@ export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagd
     street: { parked: 0, trees: 0, cafe: 0.04, scooter: 0.1, people: 1.7, garland: 9 } },
   /** Nişantaşı: a flowing boulevard, wide pavements, plane trees, rounded apartment blocks over bright shop windows. */
   nisantasi: { country: 'tr', name: { tr: 'Nişantaşı', en: 'Nisantasi' }, pts: blocks([[0, 350], [0, -160, 60], [-340, -160, 60], [-340, 20, 150], [-230, 170, 90], [-360, 310, 90], [-230, 450, 60], [-150, 450, 36], [-150, 320, 40], [-56, 320, 40], [-56, 470, 28], [0, 470, 28]], 40),
-    sea: 0, walk: 7.5, shato: 90, lots: [], width: [[0, 6.4]], open: [[560, 880, -1, 'park']], // Macka-like: a park inside the ring of blocks
-    houses: { kinds: [1, 4, 7, 1], floors: (_s, x) => (x < 0.5 ? 4 : 5), tall: 1, block: 1, arcade: 0 }, // every front a clean modern block over plate glass
+    sea: 0, walk: 7.5, shato: 90, lots: [], width: [[0, 6.4]], open: [[560, 880, -1, 'park'], [1100, 1420, -1, 'park']], // Macka-like: a park inside the ring of blocks
+    houses: { kinds: [1, 4, 7, 1], floors: (_s, x) => (x < 0.4 ? 5 : x < 0.8 ? 6 : 8), tall: 1, block: 1, arcade: 0, style: 'glass', front: [14, 7] }, // every front a clean modern block over plate glass
     street: { parked: 0.15, trees: 1, cafe: 0.08, scooter: 0.1, people: 1.1, garland: 0, smart: true } },
   /** Galata: the old tower over its little square, then one bend after another through close, tall streets. */
   galata: { country: 'tr', name: { tr: 'Galata', en: 'Galata' }, pts: blocks([[0, 330], [0, -140, 50], [160, -280, 70], [360, -220, 70], [420, -40, 60], [290, 40, 32], [440, 110, 32], [290, 180, 32], [440, 250, 32], [290, 320, 32], [260, 420, 60], [0, 420, 40]], 40),
@@ -107,19 +109,19 @@ export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagd
     climb: [[0, 20], [440, 20], [700, 14], [1150, 10], [1640, 40], [1740, 40], [1870, 20], [2045, 20]],
     // the start is a lane between old houses with the tower ahead; past the tower the terrace opens over the Golden Horn
     open: [[260, 470, -1, 'drop'], [1880, 1985, -1, 'drop']], strait: { east: [[-75, -1600], [-75, 1600]], west: [[-560, -1600], [-560, 1600]] },
-    houses: { kinds: [3, 5, 0, 7, 2, 6, 1, 4], floors: (_s, x) => (x < 0.55 ? 2 : 3), tall: 0.96, block: 0, arcade: 13 }, // low old houses on the steep lanes
+    houses: { kinds: [3, 5, 0, 7, 2, 6, 1, 4], floors: (_s, x) => (x < 0.5 ? 2 : x < 0.9 ? 3 : 4), tall: 0.96, block: 1, arcade: 0, style: 'galata', front: [5.5, 2.5] }, // low old houses on the steep lanes
     street: { parked: 0.08, trees: 0, cafe: 0.12, scooter: 0.3, people: 1.5, garland: 19, edge: 'kerb' } },
   /** Bağdat Caddesi: the longest and quickest road, wide pavements under plane trees, apartment blocks over the shops. */
   bagdat: { country: 'tr', name: { tr: 'Bağdat Caddesi', en: 'Bagdat Avenue' }, pts: blocks([[0, 500], [0, -600, 70], [300, -600, 70], [340, -420, 220], [395, -180, 300], [335, 70, 300], [390, 330, 260], [330, 600, 80], [0, 600, 70]], 70),
-    sea: 520, walk: 12, lots: [], width: [[0, 9]], // the start runs along the shore park: the Marmara on the left // the widest city street: two lanes each way under the plane trees
-    houses: { kinds: [4, 1, 7, 2], floors: (_s, x) => (x < 0.5 ? 3 : x < 0.85 ? 4 : 5), tall: 1.04, block: 1, arcade: 0, plain: true }, // tall blocks of flats from the 1970s on, unlike the old town
+    sea: 520, walk: 12, lots: [], width: [[0, 9]], open: [[1500, 2120, -1, 'park']], // the start runs along the shore park: the Marmara on the left // the widest city street: two lanes each way under the plane trees
+    houses: { kinds: [4, 1, 7, 2], floors: (_s, x) => (x < 0.5 ? 5 : x < 0.85 ? 6 : 7), tall: 1, block: 1, arcade: 0, style: 'bagdat', front: [16, 6] }, // tall blocks of flats from the 1970s on, unlike the old town
     street: { parked: 0.2, trees: 1, cafe: 0.5, scooter: 0.15, people: 0.85, garland: 0, smart: true, garden: 3.2 } },
   /** Yıldırım Mahallesi: one long avenue past the mosque square, then right angle after right angle round the blocks of flats, cars on both kerbs, wires overhead.
    *  The corners are rounded wide (55 m): with tighter ones a car left alone, bounced round by the barriers, ran as fast as a careful driver. */
   yildirim: { country: 'tr', name: { tr: 'Yıldırım Mahallesi', en: 'Yildirim Quarter' },
     pts: blocks([[0, 280], [7, 130, 500], [-5, -30, 500], [4, -180, 500], [0, -300], [130, -300], [130, -185], [260, -185], [260, -300], [385, -300], [385, -40], [270, -40], [270, 100], [140, 100], [140, 215], [270, 215], [270, 340], [0, 340]], 55),
-    width: [[0, 6], [598, 6], [678, 7.5], [948, 7.5], [1006, 6], [1086, 7.5], [1386, 7.5], [1466, 6], [1518, 7.5], [1788, 7.5], [1868, 6]], sea: 0, walk: 5, lots: [{ what: 'mosque', s: 300, len: 62, side: 1, set: 30 }],
-    houses: { kinds: [2, 6, 3, 5, 1], floors: (_s, x) => (x < 0.5 ? 2 : x < 0.88 ? 3 : 4), tall: 0.86, block: 0.8, arcade: 0, plain: true },
+    width: [[0, 6], [598, 6], [678, 7.5], [948, 7.5], [1006, 6], [1086, 7.5], [1386, 7.5], [1466, 6], [1518, 7.5], [1788, 7.5], [1868, 6]], sea: 0, walk: 5, open: [[40, 640, -1, 'park'], [1800, 2150, -1, 'park']], lots: [{ what: 'mosque', s: 300, len: 62, side: 1, set: 30 }],
+    houses: { kinds: [2, 6, 3, 5, 1], floors: (_s, x) => (x < 0.6 ? 1 : 2), tall: 1, block: 1, arcade: 0, style: 'yildirim', front: [9, 4] },
     street: { parked: 0.55, trees: 0.08, cafe: 0.12, scooter: 0.32, people: 1, garland: 0, wires: 22, edge: 'kerb' } },
   /** Balat: the Golden Horn shore road, water on the left, then up into the quarter's narrow cobbled lanes, bend after bend between rows of bay-windowed
    *  houses in strong paint, past the red-brick school on its terrace. */
@@ -152,20 +154,20 @@ export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagd
   napoli: { country: 'it', name: { tr: 'Napoli', en: 'Naples' }, pts: [[0, 320], [-26, 150], [-78, 0], [-92, -170], [-56, -330], [4, -450], [70, -540], [170, -560], [240, -490], [236, -380], [170, -300], [180, -190], [270, -130], [350, -60], [340, 60], [240, 90], [190, 170], [230, 270], [200, 370], [110, 410], [30, 400]],
     width: [[0, 8], [710, 8], [790, 4.8], [1150, 4.8], [1254, 7.5], [1524, 7.5], [1604, 6], [1726, 6], [1806, 7.5], [2076, 7.5], [2156, 6]], sea: 740, walk: 5.5, lots: [{ what: 'basilica', s: 1210, len: 64, side: 1, set: 30 }],
     paving: { from: 740, to: 1e5, stone: 'basalt' },
-    houses: { kinds: [1], floors: (s, x) => (s < 740 ? (x < 0.6 ? 3 : 4) : x < 0.4 ? 4 : x < 0.85 ? 5 : 6), tall: 1, block: 1, arcade: 0, italy: 'napoli' },
-    street: { parked: 0.14, trees: 0.3, cafe: 0.4, scooter: 0.6, people: 1.5, garland: 0, laundry: 34 } },
+    houses: { kinds: [1], floors: (s, x) => (s < 740 ? (x < 0.6 ? 3 : 4) : x < 0.4 ? 5 : x < 0.85 ? 6 : 7), tall: 1, block: 1, arcade: 0, italy: 'napoli', style: 'napoli', front: [6.5, 3] },
+    street: { parked: 0.14, trees: 0.3, cafe: 0.4, scooter: 0.6, people: 1.5, garland: 0, laundry: 15 } },
   /** Como: the lake shore under dark mountains, a round hall on the water, then the old town and its cathedral square. */
   como: { country: 'it', name: { tr: 'Como', en: 'Como' }, pts: [[0, 340], [0, 200], [28, 120], [-22, 30], [-34, -70], [24, -170], [30, -300], [-6, -380], [24, -440], [110, -490], [210, -450], [240, -340], [180, -240], [190, -120], [280, -50], [290, 70], [200, 130], [170, 230], [220, 330], [160, 430], [50, 430]],
-    width: [[0, 6.4], [1114, 6.4], [1194, 7.5], [1494, 7.5], [1574, 6.4], [1594, 6.4], [1674, 7.5], [1944, 7.5], [2024, 6.4]], sea: 720, walk: 5.5, lots: [{ what: 'duomo', s: 1180, len: 56, side: 1, set: 26 }],
-    houses: { kinds: [1], floors: (_s, x) => (x < 0.7 ? 2 : 3), tall: 1, block: 1, arcade: 0, italy: 'como' },
+    width: [[0, 6.4], [1114, 6.4], [1194, 7.5], [1494, 7.5], [1574, 6.4], [1594, 6.4], [1674, 7.5], [1944, 7.5], [2024, 6.4]], sea: 720, walk: 5.5, open: [[760, 1150, -1, 'water'], [1990, 2290, -1, 'water']], lots: [{ what: 'duomo', s: 1180, len: 56, side: 1, set: 26 }],
+    houses: { kinds: [1], floors: (_s, x) => (x < 0.7 ? 2 : 3), tall: 1, block: 1, arcade: 0, italy: 'como', style: 'como', front: [12, 5] },
     street: { parked: 0.12, trees: 0.8, cafe: 0.45, scooter: 0.3, people: 1.1, garland: 24, edge: 'kerb', garden: 2.6 } }, // villas behind hedges; a town street: a stone kerb, no racing kerb
   /** Rome: past the great arena, then round the old centre between ochre palaces to a fountain square. */
   roma: { country: 'it', name: { tr: 'Roma', en: 'Rome' },
     pts: blocks([[0, 340], [0, 190], [70, 150, 40], [70, 10, 40], [-30, -60, 45], [-30, -340, 50], [150, -440, 70], [340, -330, 110], [350, -110, 110], [210, -10, 40], [250, 120, 40], [430, 150, 100], [440, 380, 100], [120, 440, 60], [20, 430]], 52),
     width: [[0, 6.2], [82, 6.2], [162, 7.5], [432, 7.5], [512, 6.2], [1390, 6.2], [1470, 7.5], [1740, 7.5], [1820, 6.2]], sea: 0, walk: 6, lots: [{ what: 'own', s: 300, len: 84, side: 1, set: 14, foot: [-24, 34, 48, 26] }, { what: 'own', s: 1460, len: 50, side: 1, set: 17, foot: [-4, 18, 10, 18] }],
     paving: { from: -200, to: 1e5, stone: 'sampietrini' },
-    open: [[1880, 2260, 1, 'park']], // the ruins under the pines: columns of a temple standing and fallen in the grass
-    houses: { kinds: [1], floors: (_s, x) => (x < 0.35 ? 3 : x < 0.85 ? 4 : 5), tall: 1, block: 1, arcade: 0, front: [11, 4.5] },
+    open: [[520, 1000, 1, 'park'], [1540, 2300, 1, 'park']], // the ruins under the pines: columns of a temple standing and fallen in the grass
+    houses: { kinds: [1], floors: (_s, x) => (x < 0.4 ? 4 : 5), tall: 1, block: 1, arcade: 0, front: [12, 6], style: 'roma' },
     street: { parked: 0.16, trees: 0.45, cafe: 0.5, scooter: 0.55, people: 1.5, garland: 0 } },
   /** Osaka: a canal lined with giant lit signs on the left, then the food streets behind it. */
   osaka: { country: 'jp', name: { tr: 'Osaka', en: 'Osaka' },
@@ -205,7 +207,7 @@ export const climbAt = (id: PlaceId, s: number, L: number): number => {
   const u = sb > sa ? (s - sa) / (sb - sa) : 0; return a[1] + (b[1] - a[1]) * u * u * (3 - 2 * u);
 };
 export const TUNNEL: Record<PlaceId, [number, number]> = {
-  coast: [0, 0], beyoglu: [1396, 1536], nisantasi: [816, 956], galata: [0, 0], bagdat: [1560, 1700], yildirim: [1894, 2034], balat: [0, 0], tokyo: [1840, 1950], uludag: [0, 0],
+  coast: [0, 0], beyoglu: [1396, 1536], nisantasi: [816, 956], galata: [0, 0], bagdat: [0, 0], yildirim: [1894, 2034], balat: [0, 0], tokyo: [1840, 1950], uludag: [0, 0],
   napoli: [1020, 1160], como: [960, 1100], roma: [1052, 1192], osaka: [2478, 2618], kyoto: [2166, 2306], izmir: [2300, 2440], ankara: [1140, 1280],
 };
 /** How deep in the tunnel this distance along the lap is: 0 outside, 1 from 14 m behind a portal. */

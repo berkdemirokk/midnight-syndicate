@@ -94,5 +94,5 @@ export const mountain = (): THREE.Mesh => {
     c.globalAlpha = 0.55; for (let x = 0; x < 1024; x += 14 + r() * 30) { const y = 70 + r() * 40; c.beginPath(); c.moveTo(x - 9, y); c.lineTo(x + 9, y); c.lineTo(x + (r() - 0.5) * 30, y + 18 + r() * 26); c.fill(); }
   }));
   t.colorSpace = THREE.SRGBColorSpace;
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 40, 1, true, Math.PI / 2 - 1.9, 3.8) /* wide: from most of the lap the mountain stands over the low roofs */, new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.BackSide, fog: false, depthWrite: false })); m.position.y = H / 2 - 30; m.renderOrder = -9; return m;
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 40, 1, true, Math.PI / 2 - 2.6, 5.2) /* wide: from most of the lap the mountain stands over the low roofs */, new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.BackSide, fog: false, depthWrite: false })); m.position.y = H / 2 - 30; m.renderOrder = -9; return m;
 };
