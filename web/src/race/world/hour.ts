@@ -1,6 +1,6 @@
 /** The hour of the race: one table of light that every surface reads, and the baked sun shadow of the street. Night has its own shaders and reads only `sun` = false. */
 import * as THREE from 'three';
-import type { Time } from '../place';
+import type { PlaceId, Time } from '../place';
 
 type V = readonly [number, number, number];
 const unit = (x: number, y: number, z: number): V => { const l = Math.hypot(x, y, z); return [x / l, y / l, z / l]; };
@@ -18,7 +18,15 @@ const HOURS = {
 export type Hour = (typeof HOURS)[Time] & { time: Time; rain: boolean; snow: boolean };
 export let hr: Hour = { ...HOURS.night, time: 'night', rain: false, snow: false };
 /** Snow falls only at night here: a colder, paler haze, slush that shines a little less than rain, and the lamps all lit. */
-export const hourOf = (time: Time, rain = false, snow = false): Hour => (hr = snow ? { ...HOURS.night, wet: 0.6, hz: 0.0026, fog: 0x171a22, time: 'night', rain: false, snow: true } : { ...HOURS[time], time, rain, snow: false });
+/** Each place's own light and air over the hour: the Bosphorus clear and blue off the water, Balat's warm dusty light between close fronts,
+ *  the mountain's thin cold air that lets the valley show far off. Only the haze, the colours of sun, sky and ground and the exposure move. */
+const AIR: Partial<Record<PlaceId, Partial<Record<Time, Partial<Omit<Hour, 'time' | 'rain' | 'snow'>>>>>> = {
+  coast: { day: { hz: 0.0011, col: [3.6, 2.85, 1.95], sky: [0.34, 0.48, 0.82] }, sunset: { hz: 0.0008, col: [3.1, 1.4, 0.5] }, night: { hz: 0.0015, fog: 0x0a0d18 } },
+  balat: { day: { hz: 0.0019, col: [3.7, 2.6, 1.5], ground: [0.46, 0.34, 0.24], exposure: 0.97 }, sunset: { col: [3.1, 1.3, 0.38], ground: [0.42, 0.24, 0.14] }, night: { hz: 0.0019, fog: 0x120c10 } },
+  uludag: { day: { hz: 0.0007, col: [3.3, 2.95, 2.3], sky: [0.30, 0.45, 0.88], ground: [0.30, 0.34, 0.26], exposure: 0.92 }, sunset: { hz: 0.0006, col: [2.7, 1.45, 0.65], sky: [0.26, 0.36, 0.64] }, night: { hz: 0.0012, fog: 0x070a14 } },
+};
+export const hourOf = (time: Time, rain = false, snow = false, place?: PlaceId): Hour => air(place, snow ? { ...HOURS.night, wet: 0.6, hz: 0.0026, fog: 0x171a22, time: 'night', rain: false, snow: true } : { ...HOURS[time], time, rain, snow: false });
+const air = (place: PlaceId | undefined, h: Hour): Hour => (hr = place && !h.snow && !h.rain ? { ...h, ...(AIR[place]?.[h.time] ?? {}) } : h);
 export const vec = (v: V): string => `vec3(${v.map(n => n.toFixed(4)).join()})`;
 
 /**

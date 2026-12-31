@@ -176,7 +176,7 @@ let live: Field | undefined;
 const dir = new THREE.Vector3(), flat = new THREE.Quaternion();
 const tip = (cam: THREE.Camera): number => { cam.getWorldDirection(dir); const l = Math.hypot(dir.x, dir.z) || 1, x = cam.position.x, z = cam.position.z, ax = x + (dir.x / l) * AHEAD, az = z + (dir.z / l) * AHEAD, here = live!.at(x, z);
   // over open water (a bridge's side, the strait beyond a bend) the land ahead is no guide: keep level; and never more than a steep street's pitch
-  const ahead = live!.dry(ax, az) ? live!.at(ax, az) : here; return Math.atan(Math.max(-0.25, Math.min(0.25, (ahead - here) / AHEAD))) * TIP; };
+  const ahead = live!.dry(ax, az) ? live!.at(ax, az) : here; return Math.atan(Math.max(-0.25, Math.min(0.25, (ahead - here) / AHEAD))) * (live!.follows ? TIP * 0.45 : TIP); }; // where the land follows the road the camera leans less, so a climb reads as one
 /** For marks placed on the screen by hand (name tags): moves a point of the flat world to where it is seen. Call before .project(cam). */
 export const seen = (p: THREE.Vector3, cam: THREE.Camera): THREE.Vector3 => {
   if (!live) return p; const a = tip(cam), right = dir.set(1, 0, 0).applyQuaternion(cam.quaternion);
@@ -254,13 +254,16 @@ export const drape = (g: THREE.BufferGeometry, at: THREE.Vector3, field: Field, 
 /** Ground under the raised quarters: the flat land of the place stays where it was, this follows the hills just under the street.
  *  Where the land follows the road it is the whole ground, so it carries its own light: each corner is shaded by the slope it stands on
  *  against the sun, and turns from grass or earth to bare rock where it is steep (tint: [ground, rock]). */
-export const slopes = (field: Field, material: THREE.Material, tint?: [number, number]): THREE.Mesh[] => {
+export const slopes = (field: Field, material: THREE.Material, tint?: [number, number, number?]): THREE.Mesh[] => {
   const STEP = field.follows ? 2 : 3, tiles = new Map<string, { p: number[]; c: number[] }>(), sun = new THREE.Vector3(...hr.dir).normalize(), night = new THREE.Color(hr.land);
-  const g = new THREE.Color(tint?.[0] ?? hr.land), rock = new THREE.Color(tint?.[1] ?? hr.land), warm = hr.sun && hr.lamp > 0 ? [0.95, 0.72, 0.6] : [1, 1, 1], c = new THREE.Color();
+  const g = new THREE.Color(tint?.[0] ?? hr.land), rock = new THREE.Color(tint?.[1] ?? hr.land), warm = hr.sun && hr.lamp > 0 ? [0.95, 0.72, 0.6] : [1, 1, 1], c = new THREE.Color(), dry = g.clone().lerp(new THREE.Color(0x8a7a50), 0.6), snow = new THREE.Color(0xc9ced6);
   const shade = (x: number, z: number): THREE.Color => {
     const dx = (field.at(x + 3, z) - field.at(x - 3, z)) / 6, dz = (field.at(x, z + 3) - field.at(x, z - 3)) / 6, l = Math.hypot(dx, 1, dz), up = 1 / l, lit = (-dx * sun.x + sun.y - dz * sun.z) / l;
     if (!hr.sun) return c.copy(night).multiplyScalar(0.6 + 0.4 * up);
-    c.copy(g).lerp(rock, Math.min(1, Math.max(0, (1 - up - 0.18) * 3))).multiplyScalar(0.5 + 0.75 * Math.max(0, lit)); return c.setRGB(c.r * warm[0], c.g * warm[1], c.b * warm[2]);
+    // mottled: brighter and darker tufts, broad drier patches; snow above the snow line where the place has one
+    const tuft = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453, n = tuft - Math.floor(tuft), patch = 0.5 + 0.5 * Math.sin(x * 0.031 + Math.sin(z * 0.023) * 2) * Math.cos(z * 0.027 + x * 0.008);
+    c.copy(g).lerp(dry, patch * 0.45).lerp(rock, Math.min(1, Math.max(0, (1 - up - 0.18) * 3))); if (tint?.[2] !== undefined) c.lerp(snow, Math.min(1, Math.max(0, (field.at(x, z) - tint[2]) / 14)) * Math.max(0, up * 1.3 - 0.35) * (0.35 + 0.65 * (1 - patch)) * (0.6 + 0.5 * n)); // in patches, and not on the steep
+    c.multiplyScalar((0.5 + 0.75 * Math.max(0, lit)) * (0.86 + 0.28 * n)); return c.setRGB(c.r * warm[0], c.g * warm[1], c.b * warm[2]);
   };
   for (let j = 0; j + STEP < field.nz; j += STEP) for (let i = 0; i + STEP < field.nx; i += STEP) {
     let most = 0, dry = 0, deck = 0; for (let v = 0; v <= STEP; v++) for (let u = 0; u <= STEP; u++) { const k = (j + v) * field.nx + i + u; most = Math.max(most, Math.abs(field.h[k])); dry += field.wet[k] ? 0 : 1; deck += field.wet[k] === 2 ? 1 : 0; }

@@ -64,6 +64,9 @@ const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, r
         diffuseColor.rgb*=1.-(1.-paint)*(.3*seam+.14*(1.-smoothstep(.012,.04,abs(abs(vK.x)-2.45))));
         diffuseColor.rgb*=1.-.3*exp(-dl*dl*9.)*(.55+.9*Y.r)*(1.-paint*.6); // black rubber where cars brake into a bend
         float skid=vK.z*exp(-dl*dl*38.)*smoothstep(.42,.6,run+(Y.g-.5)*.25); diffuseColor.rgb*=1.-.55*skid*(1.-paint*.5)*step(abs(vK.x),7.5); } diffuseColor.rgb*=mix(${hr.sun ? '1.' : '.8'},.45,damp)*mix(1.,.62,pud); rgh=mix(.42+M.g*.5,.34,damp);${setts(lay)}${hr.snow ? ROAD_SNOW : ''}`
+      : kind === 'pave' && lay.place.street.wild ? `
+      vec4 Z=texture2D(nz,wP.xz*.031+.2),Y=texture2D(nz,wP.xz*.41); pud=0.; damp=.0; /* a gravel verge: grit and stones, no kerb, no paint */
+      diffuseColor.rgb=vec3(.36,.33,.29)*(.62+.55*Y.b+.25*(Z.g-.5))*${hr.sun ? "1." : ".3"}; rgh=.95;${hr.snow ? PAVE_SNOW : ''}`
       : kind === 'pave' ? `
       vec4 Z=texture2D(nz,wP.xz*.027+.4),Y=texture2D(nz,wP.xz*.17); float e=abs(vK.x)-${H.toFixed(1)},water=(Z.r-.5)*.7+(Y.g-.5)*.36,off=step(.6,abs(vK.x)-${H.toFixed(1)});
       // Joints are what is darker than its surroundings in the drawing; water sits in them long after the faces have drained
@@ -158,7 +161,7 @@ export const ground = (lay: Layout, ref: Reflect): THREE.Mesh[] => {
     out.push(new THREE.Mesh(mergeGeometries(walks)!, pave));
   }
   const mark = wet({ map: decalMap(CITIES[lay.t.place]?.slow ?? (lay.place.houses.tokyo ? '徐行' : lay.place.houses.italy ? 'PIANO' : undefined)), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }, 'mark', lay, ref), marks: THREE.BufferGeometry[] = [], decal = (s: number, len: number, d0: number, d1: number, u0: number, v0: number, u1: number, v1: number): void => { const g = strip(lay, [[d0, 0.006, u0], [d1, 0.006, u1]], s, s + len, 1, 2), u = g.getAttribute('uv'), k = g.getAttribute('trk'); for (let i = 0; i < u.count; i++) u.setY(i, v0 + ((k.getY(i) - s) / len) * (v1 - v0)); marks.push(g); };
-  decal(-1, 3, -H, H, 0.5, 0.25, 1, 0.5); for (const s of [148, 420, 700, 1195, 1410, 1660, 1905].filter(s => ![lay.place.setts, lay.place.paving && /* no crossings painted on Istiklal or the old Kyoto lanes */ (lay.place.paving.stone === 'granite' || lay.place.paving.stone === 'pale') ? [lay.place.paving.from, lay.place.paving.to] : undefined].some(q => q && s > q[0] - 40 && s < q[1] + 6))) { decal(s, 3.6, -H + 0.2, H - 0.2, 0, 0, 0.5, 1); decal(s - 34, 6, 2.9, 6.6, 0.5, 0.5, 1, 1); }
+  decal(-1, 3, -H, H, 0.5, 0.25, 1, 0.5); for (const s of [148, 420, 700, 1195, 1410, 1660, 1905].filter(s => !lay.place.street.wild /* no crossings on a mountain road */ && ![lay.place.setts, lay.place.paving && /* no crossings painted on Istiklal or the old Kyoto lanes */ (lay.place.paving.stone === 'granite' || lay.place.paving.stone === 'pale') ? [lay.place.paving.from, lay.place.paving.to] : undefined].some(q => q && s > q[0] - 40 && s < q[1] + 6))) { decal(s, 3.6, -H + 0.2, H - 0.2, 0, 0, 0.5, 1); decal(s - 34, 6, 2.9, 6.6, 0.5, 0.5, 1, 1); }
   if (lay.t.place === 'tokyo') for (const way of [1, -1]) marks.push(strip(lay, s => { const c = way * (s - 309) / 9 * (H - 2); return [[c - 2, 0.007 + way * 0.001, 0], [c + 2, 0.007 + way * 0.001, 0.13]]; }, 300, 318, 1, 1.5));
   const m = new THREE.Mesh(mergeGeometries(marks)!, mark); m.renderOrder = -1; out.push(m);
   if (!lay.sea) return out;

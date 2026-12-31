@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { LAMP_D, LAMP_I, LAMP_RGB, LAMP_Y, WHITE, type Cell, type Layout } from './kit';
 import { BOARD, BRICK, CONCRETE, PANE, ROOM } from './atlas';
 import { hourOf, hr, shBox, shMap, vec } from './hour';
-import type { Time } from '../place';
+import type { PlaceId, Time } from '../place';
 export { shBox, shMap };
 
 const f = (n: number): string => n.toFixed(4);
@@ -46,7 +46,7 @@ const sunHaze = (): string => {
 const rainHaze = (): string => NIGHT_HAZE.replace('d*.00175', 'd*.0031').replace('dusk(v/d)*.8+vec3(.015,.018,.032)', 'dusk(v/d)*.9+vec3(.018,.028,.054)');
 /** Snow: thick pale air, the town's glow scattered white. */
 const snowHaze = (): string => NIGHT_HAZE.replace('d*.00175', 'd*.0026').replace('dusk(v/d)*.8+vec3(.015,.018,.032)', 'dusk(v/d)*.95+vec3(.05,.056,.072)');
-export const setHour = (t: Time, rain = false, snow = false): void => { hourOf(t, rain, snow); HAZE = hr.snow ? snowHaze() : hr.sun ? sunHaze() : rain ? rainHaze() : NIGHT_HAZE; };
+export const setHour = (t: Time, rain = false, snow = false, place?: PlaceId): void => { hourOf(t, rain, snow, place); HAZE = hr.snow ? snowHaze() : hr.sun ? sunHaze() : rain ? rainHaze() : NIGHT_HAZE; };
 /** Sunlight for the shaders that can carry the shadow map (uniforms shMap, shBox): needs HAZE before it. Empty at night. */
 export const sunGLSL = (): string => !hr.sun ? '' : `
   uniform sampler2D shMap; uniform vec4 shBox;

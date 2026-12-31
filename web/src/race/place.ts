@@ -77,7 +77,8 @@ export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagd
     sea: 420, walk: 6.5, lots: [], width: [[0, 10.5]],
     // the strait runs north to south through the lap: the start is the European shore road, the suspension bridge crosses high, the far shore comes
     // back down to the water and a low bridge brings the lap home; water on the left all the way round the shores, on both sides over the bridges
-    open: [[0, 440, -1, 'water'], [850, 1300, -1, 'water'], [850, 1300, 1, 'water'], [1950, 2340, -1, 'water'], [2345, 2745, -1, 'water'], [2345, 2745, 1, 'water'], [2830, 1e5, -1, 'water']],
+    // climbing to the bridge the land falls away to the water on the left; the Asian side is groves and open slopes down to the strait
+    open: [[0, 440, -1, 'water'], [450, 845, -1, 'drop'], [850, 1300, -1, 'water'], [850, 1300, 1, 'water'], [1310, 1950, -1, 'drop'], [1310, 1950, 1, 'forest'], [1950, 2340, -1, 'water'], [1950, 2340, 1, 'forest'], [2345, 2745, -1, 'water'], [2345, 2745, 1, 'water'], [2830, 1e5, -1, 'water']],
     strait: { east: [[-95, -1700], [-105, -900], [-110, -500], { s: [425, -361] }, [-175, 547], [-170, 700], [-160, 1700]],
       west: [[-560, -1700], [-550, -900], [-540, -500], [-560, -300], [-600, -100], { s: [1950, 2335] }, [-570, 417], [-560, 600], [-550, 1700]] },
     climb: [[0, 0], [440, 0], [862, 40], [1300, 40], [1950, 0], [2280, 0], [2345, 5], [2745, 5], [2810, 0]],

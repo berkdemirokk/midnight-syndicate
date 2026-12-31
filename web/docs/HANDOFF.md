@@ -4,6 +4,28 @@
 - **Everything merged into main after `99318bf5`** (the gap-list work: speed unit, rating ask, crash note, and what follows) belongs to the version after 1.3.1 and is not in those texts. main's `web/ios/project.yml` still says 1.3.0; the owner picks the next version number.
 - A TestFlight build from main reports main's version in its "Verified" line, today 1.3.0 unless the owner bumps it; App Store Connect refuses a build whose version is lower than one already sent for review.
 
+# Maps that differ (branch se/maps from se/clip, 2026-12-30/31, cloud session)
+
+main stays at 015a5963. The skeleton: per-place and along-the-lap road width (`Place.width`, a lateral warp in `Track.at/near`), open sides with no houses (`Place.open`: water, drop, forest, rock), a climb profile (`Place.climb`, `climbAt`), a strait through the lap (`Place.strait`), a mountain road with no town (`street.wild`, world/wild.ts), hillside terraces (`street.terraces`). Rebuilt: Bosphorus (wide, suspension bridge 40 m over the strait, low bridge home, no tunnel), Balat (narrow lanes up a 42 m hill above the Golden Horn), new Uludag (forest, hairpins, rock face, drop with guard rail, a town in the valley, snow up top). Each place has its own light and air (`AIR` in world/hour.ts).
+
+## What gets wiped, and why (one list; add to it whenever a lap changes)
+
+Only what a changed lap makes meaningless. Stars, places, money, cars and every other road's bests stay.
+
+| What | Where | Why | How |
+|---|---|---|---|
+| Best times and ghosts of every event on Bosphorus (`coast`) and Balat | `readSave` in career.ts (`MAP_REV` in place.ts: coast 2, balat 2; `Save.maps`), ghost keys get `@2` | the laps were rebuilt | dropped once, when a save older than the rebuild is read |
+| Best and drift score of c1e4, c2e3, c7e4 | `MOVED` in career.ts | these drifts moved from the Bosphorus to Galata (c1e4) and Beyoglu (c2e3, c7e4): the new Bosphorus bends are too wide to hold a slide | dropped once, same rule |
+| Game Center: Bosphorus and Balat times go to new boards `se.best.coast2`, `se.best.balat2`; Uludag has `se.best.uludag` | ios/GameCenter.swift | old boards hold times on the old laps | the owner must create the three boards in App Store Connect |
+
+Not wiped: c15e4 (Balat) is a knockout again instead of a drag (the quay no longer runs 402 m); its stars stay, and its best is already dropped with Balat's. Uludag is new, so it has nothing to drop; it joins the daily and weekly pool from 2027-01-11 (no released version has that pool yet).
+
+## Balance and checks
+
+- Tight lanes and hairpins: the car follows less of the bend by itself (`tight()` in sim.ts) and a hard knock cuts the throttle for a moment (`WALL.stun`). A car left to the walls is 12 % behind a driven one in Balat, 34 % on Uludag (it was 5 %).
+- Phone budget (`tools/budget.mjs`, cloud renderer, so the counts not the speed): all three under 450k triangles and 250 draws, Balat closest (about 406k).
+- Pictures: /mnt/project-files/street-empire/shots/m36-maps and m37-maps.
+
 # Body kit, race replay, replay video (branches se/parts, se/replay, se/clip, 2026-12-30, cloud session)
 
 For the version after 1.4.0; main stays at 015a5963 until the 1.4.0 upload has started. The branches stack: se/clip contains se/replay, which contains se/parts.

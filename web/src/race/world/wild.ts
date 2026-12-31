@@ -1,6 +1,8 @@
 /** A road with no town (place.street.wild): conifer forest standing up the slopes and down into the valley, a rock face where the road is cut
  *  into the mountain, a galvanised guard rail over every drop. Built along the lap from place.open; the land itself comes from hills.ts. */
+import * as THREE from 'three';
 import { BEND, H, hex, seeded, type Layout, type Look, type RGB } from './kit';
+import { hr } from './hour';
 import type { Pair } from './dress';
 import { inside, straitLands } from './hills';
 
@@ -8,27 +10,37 @@ const BARK: Look = { c: hex(0x4a3828) }, RAIL: Look = { c: hex(0xa9aeb1), gloss:
 const NEEDLES: RGB[] = [0x1d3622, 0x24402a, 0x2b4a2c, 0x203a2e, 0x31512f].map(hex);
 const STONE: RGB[] = [0x7f7b72, 0x6f6b63, 0x8b867b, 0x5f5c56].map(hex);
 
-/** A fir: trunk and three tiers of needles; far off, one cone. */
-const fir = (b: Pair['near'], r: () => number, full: boolean, size: number): void => {
-  const c = NEEDLES[Math.floor(r() * NEEDLES.length)], k: Look = { c }, dark: Look = { c: [c[0] * 0.8, c[1] * 0.8, c[2] * 0.8] };
-  if (!full) { b.lathe([[2.1 * size, 0.6 * size], [0, 9.6 * size]], 5, k); return; }
-  b.box(0.36 * size, 1.8 * size, 0.36 * size, 0, 0.9 * size, 0, BARK, 'lrfk');
-  b.lathe([[2.3 * size, 1.3 * size], [0, 5.6 * size]], 6, dark); b.lathe([[1.75 * size, 3.7 * size], [0, 7.8 * size]], 6, k); b.lathe([[1.15 * size, 6 * size], [0, 9.8 * size]], 6, k);
+/** A fir: a trunk and three tiers of drooping boughs, each a little darker underneath and turned its own way; far off, one long cone.
+ *  snow: 0 to 1, how white the boughs are (high on the mountain). */
+const fir = (b: Pair['near'], r: () => number, full: boolean, size: number, snow = 0, town = false): void => {
+  const base = NEEDLES[Math.floor(r() * NEEDLES.length)], c: RGB = [base[0] + (0.86 - base[0]) * snow, base[1] + (0.9 - base[1]) * snow, base[2] + (0.94 - base[2]) * snow];
+  const k: Look = { c }, under: Look = { c: [c[0] * 0.62, c[1] * 0.66, c[2] * 0.62] };
+  if (!full) { b.lathe([[2.3 * size, 0.8 * size], [1.1 * size, 5.5 * size], [0, 10.4 * size]], 5, j => (j ? k : under)); return; }
+  if (town) { b.box(0.3 * size, 1.4 * size, 0.3 * size, 0, 0.7 * size, 0, BARK, 'lrfk'); b.lathe([[0.9 * size, 0.9 * size], [1.35 * size, 3.2 * size], [1.0 * size, 8.5 * size], [0, 12.5 * size]], 6, j => (j < 1 ? under : k)); return; } // a cypress, as in the gardens and graveyards along the strait
+  b.box(0.34 * size, 2.2 * size, 0.34 * size, 0, 1.1 * size, 0, BARK, 'lrfk');
+  for (const [r0, y0, h] of [[2.6, 1.4, 4.6], [2.0, 3.9, 4.0], [1.35, 6.3, 3.9]] as const) { const w = (0.85 + r() * 0.3) * r0 * size, y = y0 * size, hh = h * size, u = b.part(0, 0, 0, r() * 6.28, (r() - 0.5) * 0.08);
+    b.lathe([[w * 0.82, y - 0.35 * size], [w, y], [w * 0.42, y + hh * 0.5], [0, y + hh]], 6, j => (j < 2 ? under : k)); u(); }
 };
 
 export const wild = (lay: Layout, pick: (s: number) => Pair): void => {
-  if (!lay.place.street.wild) return;
-  const t = lay.t, L = t.length, r = seeded(977), edge = H + lay.walk;
-  // Trees in bands back from the road: the nearest band in full, the rest as single cones
+  const t = lay.t, L = t.length, r = seeded(977), edge = H + lay.walk, mountain = !!lay.place.street.wild;
+  if (!mountain && !(lay.place.open ?? []).some(o => o[3] === 'forest' || o[3] === 'drop' || o[3] === 'rock')) return;
+  const near = { i: 0, s: 0, d: 0, tx: 0, tz: 0 }, snowAt = (x: number, z: number): number => (mountain ? 0.25 * Math.max(0, Math.min(1, ((lay.rise?.(x, z) ?? 0) - 70) / 14)) : 0); // a dusting on the boughs up top
+  // Trees in bands back from the road: the nearest band in full, the rest as single cones; in a town only where the place says forest
   for (const sd of [-1, 1]) for (let s0 = 0; s0 < L; s0 += 6) {
-    const s = s0 + r() * 4, what = lay.open(s, sd), bands: [number, number][] = what === 'forest' ? [[2.5, 9], [9, 22], [22, 44]] : what === 'drop' ? [[5, 13], [13, 26], [26, 44], [44, 70]] : what === 'rock' ? [[13, 24], [24, 42]] : [[3, 12], [12, 30]];
-    bands.forEach(([a, z], k) => { if (r() < (k ? 0.75 : 0.85)) { const d = sd * (edge + a + r() * (z - a)), size = 0.75 + r() * 0.65, seed = Math.floor(r() * 1e6) + 1, p = pick(s);
-      for (const [b, full] of [[p.near, k === 0], [p.far, false]] as const) { const q = seeded(seed); b.at(s, d, 0, q() * 6.28); fir(b, q, full, size); } } });
+    const s = s0 + r() * 4, what = lay.open(s, sd); if (!mountain && what !== 'forest' && what !== 'drop') continue;
+    const bands: [number, number][] = what === 'forest' ? [[2.5, 9], [9, 22], [22, 44]] : what === 'drop' ? [[5, 13], [13, 26], [26, 44], [44, 70]] : what === 'rock' ? [[6, 12], [13, 24], [24, 42]] : [[3, 12], [12, 30]];
+    bands.forEach(([a, z], k) => { if (r() < (k ? 0.75 : 0.85)) { const d = sd * (edge + a + r() * (z - a)), size = 0.75 + r() * 0.65, seed = Math.floor(r() * 1e6) + 1, p = pick(s), w = t.at(s, d), white = snowAt(w.x, w.z);
+      // clear of every leg of the road, and farther still where a hairpin swings the camera out over its inside
+      t.near(w.x, w.z, -1, near); if (Math.abs(near.d) - edge < (Math.abs(t.k[Math.floor(near.s / t.step) % t.n]) > 1 / 45 ? 11 : 3.5)) return;
+      for (const [b, full] of [[p.near, k === 0], [p.far, false]] as const) { const q = seeded(seed); b.at(s, d, 0, q() * 6.28); fir(b, q, full, size, white, !mountain); } } });
   }
-  // Rock face along the cut: blocks of stone leaning back from the verge, taller where the mountain is steep
-  for (const sd of [-1, 1]) for (let s = 0; s < L; s += 2.8) if (lay.open(s, sd) === 'rock') {
-    const h = 3.5 + r() * 6.5, lean = 0.12 + r() * 0.15, c = STONE[Math.floor(r() * STONE.length)], look: Look = { c }, p = pick(s);
-    for (const [b, full] of [[p.near, true], [p.far, false]] as const) { b.at(s, sd * (edge + 0.9 + r() * 0.6), 0, (r() - 0.5) * 0.25); const u = b.part(sd * 1.1, 0, 0, 0, -sd * lean); b.box(2.2, h, 3.2, 0, h / 2 - 0.4, 0, look, full ? 'lrtfk' : sd > 0 ? 'lt' : 'rt'); u(); }
+  if (!mountain) return;
+  // Rock face along the cut: broken slabs of stone leaning back from the verge, each turned its own way, a lower ledge in front now and then
+  for (const sd of [-1, 1]) for (let s = 0; s < L; s += 2.6 + r() * 1.4) if (lay.open(s, sd) === 'rock') {
+    const p = pick(s), pieces = r() < 0.4 ? 2 : 1;
+    for (let k = 0; k < pieces; k++) { const h = k ? 1.5 + r() * 3 : 5 + r() * 12, lean = 0.08 + r() * 0.22, c0 = STONE[Math.floor(r() * STONE.length)], tone = 0.8 + r() * 0.4, look: Look = { c: [c0[0] * tone, c0[1] * tone, c0[2] * tone] }, back = k ? 0.6 : 1.2 + r() * 1.6, turn = (r() - 0.5) * 0.7, w = 2 + r() * 2.2, ln = 2.6 + r() * 2.4;
+      for (const [b, full] of [[p.near, true], [p.far, false]] as const) { b.at(s, sd * (edge + back), 0, turn); const u = b.part(sd * 1.1, 0, 0, 0, -sd * lean); b.box(w, h, ln, 0, h / 2 - 0.8, 0, look, full ? 'lrtfk' : sd > 0 ? 'lt' : 'rt'); u(); } }
   }
   // Guard rail on the drop side: posts every 4 m, one W-beam at bumper height
   for (const sd of [-1, 1]) for (let s = 0; s < L; s += 4) if ((lay.open(s, sd) === 'drop' && lay.open(s + 4, sd) === 'drop') || (lay.open(s, sd) !== 'rock' && lay.curve(s + 2) * sd < -BEND)) { // over the drop, and round the outside of every bend
@@ -51,4 +63,28 @@ export const terraces = (lay: Layout, pick: (s: number) => Pair): void => {
     for (const [bag, full] of [[b.near, true], [b.far, false]] as const) { bag.stand(px, pz, turn, near.s, near.d); bag.box(w, high, deep, 0, high / 2 - 1, 0, wall, full ? 'lrfk' : 'lrfk'); bag.box(w + 0.6, 0.5, deep + 0.6, 0, high - 0.75, 0, EAVE, 'lrfkb'); bag.box(w + 0.2, 1.4, deep * 0.6, 0, high + 0.2, 0, ROOF, full ? 'lrfkt' : 'lrt');
       if (full) for (let y = 1.2; y < high - 1.5; y += 3) bag.box(w + 0.08, 1.2, 1.1, 0, y, (r() - 0.5) * deep * 0.4, GLASS, 'lr'); }
   }
+};
+
+/** The valley under a mountain road: a town far below, past the hills' grid on the drop side, whitewashed walls and red roofs in the haze by day,
+ *  lit windows by night. One draw; it stands on the flat land under the deepest hollow (floor). */
+export const valley = (lay: Layout, floor: number): THREE.Mesh => {
+  const r = seeded(2207), pos: number[] = [], col: number[] = [], sky = new THREE.Color(0.62, 0.71, 0.84), day = !!hr.sun, c = new THREE.Color();
+  const tone = (hexc: number, away: number): number[] => { c.set(hexc); if (day) c.lerp(sky, Math.min(0.55, 0.18 + away / 4000)); else c.multiplyScalar(0.06); return [c.r, c.g, c.b]; };
+  const quad = (a: number[], b: number[], d: number[], e: number[], k: number[]): void => { for (const v of [a, b, d, a, d, e]) { pos.push(v[0], v[1], v[2]); col.push(...k); } };
+  const house = (x: number, z: number, w: number, dp: number, h: number, turn: number, away: number): void => {
+    const cs = Math.cos(turn), sn = Math.sin(turn), P = (u: number, y: number, v: number): number[] => [x + u * cs - v * sn, floor + y, z + u * sn + v * cs], wall = tone([0xe9e1d2, 0xd9c7a8, 0xefe9de, 0xc9b9a0][Math.floor(r() * 4)], away), roof = tone(0x9a4a32, away), lit = [1.0, 0.68, 0.32];
+    const X = w / 2, Z = dp / 2;
+    for (const [a, b] of [[[-X, -Z], [X, -Z]], [[X, -Z], [X, Z]], [[X, Z], [-X, Z]], [[-X, Z], [-X, -Z]]]) { quad(P(a[0], -2, a[1]), P(b[0], -2, b[1]), P(b[0], h, b[1]), P(a[0], h, a[1]), wall);
+      if (!day) for (let y = 2; y < h - 1.5; y += 3) if (r() < 0.7) { const f = 0.25 + r() * 0.5, m = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], o = [(b[0] - a[0]) * 0.05, (b[1] - a[1]) * 0.05], n = [(b[1] - a[1]) * 0.02, -(b[0] - a[0]) * 0.02];
+        quad(P(m[0] - o[0] + n[0], y, m[1] - o[1] + n[1]), P(m[0] + o[0] + n[0], y, m[1] + o[1] + n[1]), P(m[0] + o[0] + n[0], y + 1.3, m[1] + o[1] + n[1]), P(m[0] - o[0] + n[0], y + 1.3, m[1] - o[1] + n[1]), lit); } }
+    quad(P(-X, h, -Z), P(-X, h, Z), P(0, h + w * 0.35, Z), P(0, h + w * 0.35, -Z), roof); quad(P(X, h, Z), P(X, h, -Z), P(0, h + w * 0.35, -Z), P(0, h + w * 0.35, Z), roof);
+  };
+  const t = lay.t, cx = (Math.min(...t.x) + Math.max(...t.x)) / 2, cz = (Math.min(...t.z) + Math.max(...t.z)) / 2;
+  // Three spreads round the mountain, thinning towards their edges, all well outside the hills' grid
+  for (const [ox, oz, rx, rz, n] of [[0, -1250, 900, 380, 220], [-1150, 0, 380, 700, 140], [1250, 100, 380, 650, 120]] as const) for (let i = 0; i < n; i++) {
+    const a = r() * Math.PI * 2, q = Math.sqrt(r()), x = cx + ox + Math.cos(a) * rx * q, z = cz + oz + Math.sin(a) * rz * q, away = Math.hypot(x - cx, z - cz);
+    house(x, z, 8 + r() * 9, 8 + r() * 7, 5 + r() * (q < 0.4 ? 16 : 8), r() * 0.5 + Math.round(r()) * Math.PI / 2, away);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeBoundingSphere();
+  return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
 };
