@@ -57,8 +57,8 @@ export const bakeShadow = (blocks: Block[], leaves: number[], lamps: readonly TH
 };
 /** At night the same map holds the pools under the street lamps (R: 0 to 1), so walls can be lit where a lamp stands by them. */
 const POOL = 1.5, REACH = 9;
-const pools = (lamps: readonly THREE.Vector3[]): void => {
-  if (!lamps.length) return;
+const pools = (all: readonly THREE.Vector3[]): void => {
+  const lamps = all.filter(p => p.y > -100); if (!lamps.length) return; // lamps that are not there (kit.ts) lie far under the ground
   let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const p of lamps) { x0 = Math.min(x0, p.x - REACH); x1 = Math.max(x1, p.x + REACH); z0 = Math.min(z0, p.z - REACH); z1 = Math.max(z1, p.z + REACH); }
   const w = Math.ceil((x1 - x0) / POOL), h = Math.ceil((z1 - z0) / POOL), d = new Uint8Array(w * h * 2);
   for (const p of lamps) for (let j = Math.floor((p.z - REACH - z0) / POOL); j < (p.z + REACH - z0) / POOL; j++) for (let i = Math.floor((p.x - REACH - x0) / POOL); i < (p.x + REACH - x0) / POOL; i++) {

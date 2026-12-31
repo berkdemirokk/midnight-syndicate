@@ -45,6 +45,7 @@ export class Smash {
     }
     for (let s = 150, k = 0; s < L - 90; s += 95, k++) {
       if (Math.abs(t.k[Math.floor(s / t.step) % t.n]) > 0.005 || t.ramps.some(r => Math.abs(r.s - s) < 45)) continue;
+      if (PLACES[t.place].street.wild || (typeof t.halfAt === 'function' && t.halfAt(s) < 5.5)) continue; // no road works on a mountain road, and none to fill a narrow lane
       const side = k % 2 ? 1 : -1, what = k % 3; if (t.way(s)?.side === side || t.way(s + 11)?.side === side) continue; // the way into a side lane stays clear
       if (what === 0) for (let i = 0; i < 4; i++) put(CONE, s + i * 3.5, side * 6.1);
       else if (what === 1) for (let i = 0; i < 3; i++) put(BARRIER, s + i * 2.1, side * 6.3);

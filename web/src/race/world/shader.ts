@@ -54,7 +54,7 @@ export const sunGLSL = (): string => !hr.sun ? '' : `
   vec3 ambient(vec3 n){ return mix(GNDA,SKYA,n.y*.5+.5)+GNDA*SUNC*.12*(1.-max(n.y,0.))+SUNC*vec3(.075,.058,.042)*max(-dot(n.xz,SUND.xz),0.); /* a wall turned from the sun faces the sunlit one across the street */ }`;
 /** Street lamps from track coordinates: x metres right of the centre line, y metres along the lap. */
 export const lampGLSL = (l: Layout): string => `
-  const vec3 LAMP=vec3(${LAMP_RGB.map(x => f(x * hr.lamp)).join()});
+  const vec3 LAMP=vec3(${LAMP_RGB.map(x => f(x * hr.lamp * (l.place.street.wild ? 0 : 1))).join()}); // a mountain road has no street lamps
   float lampRow(float s,float o){ return mod(s-o+${f(l.sp / 2)},${f(l.sp)})-${f(l.sp / 2)}; }
   float lampGround(vec2 q){ float a=lampRow(q.y,6.),b=lampRow(q.y,${f(6 + l.sp / 2)}),h=${f(LAMP_Y)}; vec2 r=vec2(q.x+${f(LAMP_D)},q.x-${f(LAMP_D)});
     vec2 e=vec2(r.x*r.x+a*a,r.y*r.y+b*b)+h*h; vec2 k=h*${f(LAMP_I)}/(e*sqrt(e)); return k.x+k.y; }

@@ -28,7 +28,8 @@ export class Layout {
   constructor(readonly t: Track) {
     this.place = PLACES[t.place]; this.walk = this.place.walk; this.sea = this.place.sea;
     this.count = Math.round(t.length / 26); this.sp = t.length / this.count;
-    for (let i = 0; i < this.count; i++) for (const [l, d, o] of [[this.left, -LAMP_D, 6], [this.right, LAMP_D, 6 + this.sp / 2]] as const) { const p = t.at(o + i * this.sp, d); l.push(new THREE.Vector3(p.x, LAMP_Y, p.z)); }
+    // the street lamps (dress.ts draws them, the light comes from here); a mountain road has none, a bridge carries its own (see below)
+    for (let i = 0; i < this.count; i++) for (const [l, d, o] of [[this.left, -LAMP_D, 6], [this.right, LAMP_D, 6 + this.sp / 2]] as const) { const p = t.at(o + i * this.sp, d), none = this.place.street.wild || this.bridge(o + i * this.sp); l.push(new THREE.Vector3(p.x, none ? -1e4 : LAMP_Y, p.z)); } // a lamp that is not there stays in the list, far under the ground, so the lamps keep their places
   }
   /** The side lane at s on this side, if there is one (src/race/bypass.ts). */
   lane(s: number, side: number): Bypass | undefined { const w = this.t.way(((s % this.t.length) + this.t.length) % this.t.length); return w && w.side === side ? w : undefined; }
@@ -42,7 +43,7 @@ export class Layout {
   tunnel(s: number): boolean { const [a, b] = TUNNEL[this.t.place]; return s > a && s < b; }
   lot(s: number, side: number): Lot | undefined { const [a, b] = TUNNEL[this.t.place]; return this.tunnel(s) ? { what: 'tunnel', s: a, len: b - a, side: side > 0 ? 1 : -1, set: 0 } : this.place.lots.find(l => l.side === side && s > l.s && s < l.s + l.len); }
   /** Is there a terrace of shops on this side here? */
-  houses(s: number, side: number): boolean { return (!this.sea || side > 0 || (s > this.sea + 12 && s < this.t.length - 45)) && !this.lot(s, side) && !this.open(s, side); }
+  houses(s: number, side: number): boolean { return (!this.sea || side > 0 || (s > this.sea + 12 && s < this.t.length - 45) || s < (this.place.quay ?? 0) - 12) && !this.lot(s, side) && !this.open(s, side); }
   /** What lies beyond this side where nothing is built: water, a drop, forest or rock (place.open). */
   /** Over open water on both sides: the road is on a bridge here, with only a ledge beside it and nothing standing on it. */
   bridge(s: number): boolean { const L = this.t.length, q = ((s % L) + L) % L; return this.open(q, 1) === 'water' && this.open(q, -1) === 'water'; }

@@ -186,7 +186,7 @@ test('a whole scripted race: no burst and no full turn that nobody asked for', (
 const standing = (r: Race): number => r.smash!.state.filter(s => !s).length;
 test('smashables: the same on every phone, off the racing line, none in a time trial or drift event', () => {
   for (const id of places) {
-    const a = jumpRace(id).smash!, b = jumpRace(id).smash!; assert.ok(a.n >= 20 && a.n <= 120, `${id}: ${a.n}`); assert.deepEqual([a.kind, a.x, a.z, a.h], [b.kind, b.x, b.z, b.h]);
+    const a = jumpRace(id).smash!, b = jumpRace(id).smash!; assert.ok(a.n >= (PLACES[id].street.wild ? 0 : 20) && a.n <= 120, `${id}: ${a.n}`); /* a mountain road has no road works */ assert.deepEqual([a.kind, a.x, a.z, a.h], [b.kind, b.x, b.z, b.h]);
     const r = jumpRace(id); for (let i = 0; i < a.n; i++) { const q = r.track.near(a.x[i], a.z[i], -1); assert.ok((a.kind[i] === PIECE ? Math.abs(q.d) > ROAD / 2 && Math.abs(q.d) < ROAD / 2 + 3 : Math.abs(q.d) < ROAD / 2 - 0.4) && q.s > 60, `${id}: thing ${i} at ${q.s} ${q.d}`); if (Math.abs(q.d) < 4.5) assert.ok(r.track.ramps.some(p => Math.abs(road(q.s, p.s, r.track.length)) < 16), `${id}: ${q.d} in the middle of the road`); }
   }
   for (const mode of ['time', 'drift'] as const) assert.equal(new Race([KAGERO], 1, [], 1, 'coast', { mode }).smash, undefined, mode);

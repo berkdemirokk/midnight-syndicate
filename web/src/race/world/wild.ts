@@ -27,13 +27,13 @@ export const wild = (lay: Layout, pick: (s: number) => Pair): void => {
   if (!mountain && !(lay.place.open ?? []).some(o => o[3] === 'forest' || o[3] === 'drop' || o[3] === 'rock')) return;
   const near = { i: 0, s: 0, d: 0, tx: 0, tz: 0 }, snowAt = (x: number, z: number): number => (mountain ? 0.25 * Math.max(0, Math.min(1, ((lay.rise?.(x, z) ?? 0) - 70) / 14)) : 0); // a dusting on the boughs up top
   // Trees in bands back from the road: the nearest band in full, the rest as single cones; in a town only where the place says forest
-  for (const sd of [-1, 1]) for (let s0 = 0; s0 < L; s0 += 6) {
+  for (const sd of [-1, 1]) for (let s0 = 0; s0 < L; s0 += mountain ? 4.5 : 6) {
     const s = s0 + r() * 4, what = lay.open(s, sd); if (!mountain && what !== 'forest' && what !== 'drop') continue;
-    const bands: [number, number][] = what === 'forest' ? [[2.5, 9], [9, 22], [22, 44]] : what === 'drop' ? [[5, 13], [13, 26], [26, 44], [44, 70]] : what === 'rock' ? [[6, 12], [13, 24], [24, 42]] : [[3, 12], [12, 30]];
-    bands.forEach(([a, z], k) => { if (r() < (k ? 0.75 : 0.85)) { const d = sd * (edge + a + r() * (z - a)), size = 0.75 + r() * 0.65, seed = Math.floor(r() * 1e6) + 1, p = pick(s), w = t.at(s, d), white = snowAt(w.x, w.z);
+    const bands: [number, number][] = what === 'forest' ? [[2, 6], [6, 13], [13, 26], [26, 48]] : what === 'drop' ? [[5, 13], [13, 26], [26, 44], [44, 70]] : what === 'rock' ? [[6, 12], [13, 24], [24, 42]] : [[3, 12], [12, 30]];
+    bands.forEach(([a, z], k) => { if (r() < (k ? 0.8 : 0.92)) { const d = sd * (edge + a + r() * (z - a)), size = 0.75 + r() * 0.65, seed = Math.floor(r() * 1e6) + 1, p = pick(s), w = t.at(s, d), white = snowAt(w.x, w.z);
       // clear of every leg of the road, and farther still where a hairpin swings the camera out over its inside
-      t.near(w.x, w.z, -1, near); if (Math.abs(near.d) - edge < (Math.abs(t.k[Math.floor(near.s / t.step) % t.n]) > 1 / 45 ? 11 : 3.5)) return;
-      for (const [b, full] of [[p.near, k === 0], [p.far, false]] as const) { const q = seeded(seed); b.at(s, d, 0, q() * 6.28); fir(b, q, full, size, white, !mountain); } } });
+      t.near(w.x, w.z, -1, near); const kk = t.k[Math.floor(near.s / t.step) % t.n]; if (Math.abs(near.d) - edge < (Math.abs(kk) > 1 / 45 && kk * near.d > 0 ? 11 : 2.2)) return; // only a hairpin's inside is kept clear
+      for (const [b, full] of [[p.near, k === 0 || (mountain && k === 1 && what === 'forest')], [p.far, false]] as const) { const q = seeded(seed); b.at(s, d, 0, q() * 6.28); fir(b, q, full, size, white, !mountain); } } });
   }
   if (!mountain) return;
   // Rock face along the cut: broken slabs of stone leaning back from the verge, each turned its own way, a lower ledge in front now and then

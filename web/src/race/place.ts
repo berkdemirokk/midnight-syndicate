@@ -25,6 +25,8 @@ export interface Place {
   strait?: { east: Edge[]; west: Edge[] };
   /** Where the land follows the road (world/hills.ts 'road'): its height in metres along the lap, eased between marks [s, m]. Ramps only stand where it is level. */
   climb?: [number, number][];
+  /** Where the quay along the water (s < sea) begins; before it the street has houses on both sides. */
+  quay?: number;
   /** floors(s, x): floors of the house standing at s, x in [0, 1). kinds: which photographic fronts. tall: storey height.
    *  block: share of rounded apartment blocks. arcade: every n-th front opens into a passage. plain: the blocks are later, square-cornered
    *  concrete flats in paint, with balconies, a grocer or a door below and a tiled roof, not the early-modern kind over smart shops. */
@@ -116,10 +118,11 @@ export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagd
   /** Balat: the Golden Horn shore road, water on the left, then up into the quarter's narrow cobbled lanes, bend after bend between rows of bay-windowed
    *  houses in strong paint, past the red-brick school on its terrace. */
   balat: { country: 'tr', name: { tr: 'Balat', en: 'Balat' },
-    pts: blocks([[0, 300], [0, 80, 22], [-60, 80, 18], [-60, -60, 20], [80, -60, 22], [80, -140, 18], [160, -130, 18], [160, -50, 16], [230, -50, 19], [230, 50, 16], [150, 50, 16], [150, 140, 18], [260, 140, 20], [260, 260, 16], [180, 260, 16], [180, 350, 20], [250, 350, 18], [250, 450, 24], [60, 450, 24], [60, 570, 22], [-50, 570, 20], [-50, 420, 18], [0, 420, 18]], 20, 6),
-    sea: 450, walk: 1.6, setts: [220, 2180], inlet: 640, lots: [],
+    pts: blocks([[0, 300], [0, 80, 22], [-60, 80, 22], [-60, -60, 24], [80, -60, 22], [80, -140, 18], [160, -130, 18], [160, -50, 16], [230, -50, 19], [230, 50, 16], [150, 50, 16], [150, 140, 18], [260, 140, 20], [260, 260, 16], [180, 260, 16], [180, 350, 20], [250, 350, 18], [250, 450, 24], [60, 450, 24], [60, 570, 22], [-50, 570, 20], [-50, 420, 18], [0, 420, 18]], 20, 6),
+    sea: 450, quay: 215, walk: 1.6, setts: [0, 2180], inlet: 640, lots: [],
     // the Golden Horn lies all along the outside of the lap's west side: the quay, the jog round the first lanes, the way back down
-    strait: { east: [[-85, -1600], [-85, -95], { s: [462, -400] }, [80, 600], [80, 1600]], west: [] }, width: [[0, 5.6], [200, 5.6], [300, 4.4], [2100, 4.4], [2200, 5.6]],
+    // the grid is a narrow cobbled street between houses, the water a block away; the quay starts at the jog
+    strait: { east: [[-85, -1600], [-85, -95], { s: [462, 215] }, [-24, 95], [-24, 400], [-58, 404], { s: [2110, 1870] }, [80, 600], [80, 1600]], west: [] }, width: [[0, 4.6], [180, 4.6], [230, 5.2], [440, 5.2], [500, 4.4], [2100, 4.4], [2200, 4.6]],
     climb: [[0, 0], [450, 0], [650, 14], [900, 30], [1150, 42], [1400, 40], [1650, 23], [1880, 4], [1950, 0]],
     houses: { kinds: [0, 4], floors: (_s, x) => (x < 0.3 ? 2 : x < 0.8 ? 3 : 4), tall: 0.95, block: 0, arcade: 0, cumba: { climb: () => 0 } },
     street: { parked: 0, trees: 0.04, cafe: 0.2, scooter: 0.3, people: 0.9, garland: 0, edge: 'kerb', laundry: 21, terraces: 70 } },
