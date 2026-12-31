@@ -179,7 +179,7 @@ export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], g
     if (place === 'bagdat' && house && !lay.bridge(S(13))) for (const o of [7, 19]) if (r() < 0.75) plant(S(o), sd * (H + WALK + 3.6), 1.25, false);
     // Como's lake front: an avenue of limes along the water, the promenade under them
     if (place === 'como' && sd < 0 && S(13) < SEA_TO && !lay.bridge(S(13))) for (const o of [4, 17]) plant(S(o), sd * (H + 1.6), 1.15);
-    const trees = place === 'roma' || place === 'napoli' ? Math.max(st.trees, 0.7) : place === 'izmir' ? (S(13) < SEA_TO ? (sd > 0 ? 0.45 : 0) : 0.5) : st.trees; // and palms on through the town: the city of palms
+    const trees = place === 'roma' || (place === 'napoli' && S(13) < SEA_TO) ? Math.max(st.trees, 0.7) /* inland Naples has no room for a tree: washing instead */ : place === 'napoli' ? 0 : place === 'izmir' ? (S(13) < SEA_TO ? (sd > 0 ? 0.45 : 0) : 0.5) : st.trees; // and palms on through the town: the city of palms
     // In a residential quarter the kerbs of the block streets are lined too, behind the bollards; gaps where the bend begins and ends and at the doors
     if (kerbs && !straight && house) { const parked = !!st.parked && r() < Math.min(0.85, st.parked + 0.15); /* a lane too narrow to park in stays clear */ let n = 0;
       if (parked) for (let k = 0; k < 4; k++) { const q = S(4.5 + k * 5.6 + r() * 0.4); /* bumper to bumper, as a quarter parks */ if ((Math.abs(lay.curve(q - 4)) < BEND) !== (Math.abs(lay.curve(q + 4)) < BEND) || doors.some(x => Math.abs(x - q) < 3.2) || r() < 0.1) continue; park(q, sd); n++; }

@@ -93,6 +93,6 @@ export const mountain = (): THREE.Mesh => {
     c.beginPath(); c.moveTo(0, 0); c.lineTo(1024, 0); for (let x = 1024; x >= 0; x -= 8) c.lineTo(x, 74 + 16 * Math.sin(x / 61) + 9 * Math.sin(x / 23 + 1) + r() * 14); c.fill();
     c.globalAlpha = 0.55; for (let x = 0; x < 1024; x += 14 + r() * 30) { const y = 70 + r() * 40; c.beginPath(); c.moveTo(x - 9, y); c.lineTo(x + 9, y); c.lineTo(x + (r() - 0.5) * 30, y + 18 + r() * 26); c.fill(); }
   }));
-  t.colorSpace = THREE.SRGBColorSpace;
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.x = 2; // two summits round the wide arc, not one ridge stretched flat
   const m = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 40, 1, true, Math.PI / 2 - 2.6, 5.2) /* wide: from most of the lap the mountain stands over the low roofs */, new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.BackSide, fog: false, depthWrite: false })); m.position.y = H / 2 - 30; m.renderOrder = -9; return m;
 };
