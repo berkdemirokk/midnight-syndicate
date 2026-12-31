@@ -31,7 +31,7 @@ export const partPrice = (car: CarId, level: number): number => Math.round((2_50
 /** chase: get away from the police before the clock or the meter runs out. circuit: first over the line. knockout: the last car of each lap is out. duel: one strong rival. time: alone against three target times. drift: points for sliding against three target scores. free: no rivals, no clock, no end: drive until you have had enough. drag: two cars side by side, 402 m from the line on the start straight, first to the end wins. */
 export type Mode = 'circuit' | 'knockout' | 'duel' | 'time' | 'drift' | 'chase' | 'free' | 'drag';
 /** Roads whose start straight runs on for the whole drag strip (no bend tighter than 350 m in radius from the grid to the end). */
-export const DRAG_ROADS: readonly PlaceId[] = ['coast', 'beyoglu', 'galata', 'bagdat', 'osaka', 'kyoto', 'izmir']; // Balat's quay is too short since the lanes begin at once (Dec 30)
+export const DRAG_ROADS: readonly PlaceId[] = ['coast', 'beyoglu', 'galata', 'bagdat', 'izmir']; // Osaka, Kyoto and Ankara bend off the grid since Dec 31 // Balat's quay is too short since the lanes begin at once (Dec 30)
 /** How a car is dressed. Never changes how it drives. Missing: as it left the factory. */
 export interface Look { rim?: number; rimColor?: string; wing?: number; /** body kit: 1 lip, 2 lip and skirts, 3 the full kit */ kit?: number; stripe?: number; stripeColor?: string; tint?: number; plate?: string; /** light under the car: one of NEON_COLORS */ neon?: number; }
 export interface RaceEvent {
@@ -157,7 +157,7 @@ export const EVENTS: RaceEvent[] = NAMES.slice(0, 4).flatMap((row, c) => row.map
 }))).map(e => (DAY.has(e.id) ? { ...e, time: 'day' as Time } : e)).map(e => (DRAG.has(e.id) ? { ...e, mode: 'drag' as Mode, laps: 1, traffic: false } : e)).map(e => (REVERSE.has(e.id) ? { ...e, reverse: true } : e));
 /** A chase lost twice sends one police car fewer (and so no roadblocks).
  *  A boss eases with every race lost to it, four steps at most: the duel is the one gate with no third place. Only between races, never during one. */
-export const eased = (e: RaceEvent, missed = 0): RaceEvent => (e.mode === 'chase' && missed >= 2 ? { ...e, police: Math.min(e.police!, missed >= 4 ? 1 : 2) } : (e.mode === 'duel' || e.mode === 'drag') && missed >= 1 ? { ...e, skills: e.skills.map(k => k - 0.06 * Math.min(4, missed)) as RaceEvent['skills'] } : e);
+export const eased = (e: RaceEvent, missed = 0): RaceEvent => ((e.mode === 'circuit' || e.mode === 'knockout') && missed >= 2 ? { ...e, skills: [e.skills[0], e.skills[1], e.skills[2] - 0.025 * Math.min(4, missed - 1)], power: e.power * (1 - 0.035 * Math.min(4, missed - 1)) } /* lost twice running: the field eases a little each time, the back of it most, so third place is there for a steady driver (narrow streets since Dec 31) */ : e.mode === 'chase' && missed >= 2 ? { ...e, police: Math.min(e.police!, missed >= 4 ? 1 : 2) } : (e.mode === 'duel' || e.mode === 'drag') && missed >= 1 ? { ...e, skills: e.skills.map(k => k - 0.06 * Math.min(4, missed)) as RaceEvent['skills'] } : e);
 /** Rival cars differ in character but are brought to the strength of the event, so the driver decides. */
 export const rivalSpec = (car: CarId, e: RaceEvent): Spec => {
   const s = FLEET[car].spec, base = FLEET.funke.spec, mix = (own: number, ref: number): number => (ref * 0.7 + own * 0.3 * (ref / (own || 1)) ** 0.7) * e.power;
@@ -274,7 +274,7 @@ export const earned = (e: RaceEvent, place: number, wallHits: number): number =>
 export const settle = (s: Save, e: RaceEvent, place: number, time: number, wallHits: number, score = 0): Outcome => {
   const had = s.stars[e.id] ?? 0, stars = earned(e, place, wallHits), full = e.purse[Math.min(4, Math.max(1, place)) - 1];
   const money = had >= 2 || (had === 1 && place > 1) ? Math.round(full / 300) * 100 : full, drift = e.mode === 'drift', record = drift ? score > (s.score[e.id] ?? 0) : time > 0 && (!s.best[e.id] || time < s.best[e.id]); // no time when knocked out
-  if (e.mode === 'time' || e.mode === 'drift' || e.mode === 'duel' || e.mode === 'drag' || e.mode === 'chase') { if (place > 3) s.miss[e.id] = Math.min(99, (s.miss[e.id] ?? 0) + 1); else delete s.miss[e.id]; }
+  if (e.mode === 'time' || e.mode === 'drift' || e.mode === 'duel' || e.mode === 'drag' || e.mode === 'chase' || e.mode === 'circuit' || e.mode === 'knockout') { if (place > 3) s.miss[e.id] = Math.min(99, (s.miss[e.id] ?? 0) + 1); else delete s.miss[e.id]; }
   s.money += money; s.races++; s.place[e.id] = Math.min(place, s.place[e.id] ?? 4); if (place === 1) s.wins++; if (stars > had) s.stars[e.id] = stars; if (record) { if (drift) s.score[e.id] = score; else s.best[e.id] = time; }
   return { money, stars, newStars: Math.max(0, stars - had), record };
 };

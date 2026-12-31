@@ -20,3 +20,20 @@ for (const id of Object.keys(PLACES) as PlaceId[]) test(`hills of ${id}: level w
   assert.ok(jump < (followsRoad(id) ? (PLACES[id].strait ? 0.12 : 0.045) : 0.003), `step ${jump}`);
   assert.equal(f.at(f.x0 - 50, f.z0 - 50), 0);
 });
+
+// The slope is drawn as flat triangles between its cells (world/hills.ts slopes: one cell near the road, two farther off) and the road as a
+// strip whose surface runs straight from kerb to kerb; where the land follows the road, no triangle of the slope may stand over that surface,
+// or the land shows through the road and cars seem to drive in the grass (Uludag's rock cut, Dec 31).
+for (const id of (Object.keys(PLACES) as PlaceId[]).filter(followsRoad)) test(`the land of ${id} never lies over its road`, () => {
+  const t = new Track(id), f = new Field(t), L = t.length, S = 2, H = 7.5;
+  const tile = (x: number, z: number): number => {
+    const gi = (x - f.x0) / CELL, gj = (z - f.z0) / CELL, bi = Math.floor(gi / S) * S, bj = Math.floor(gj / S) * S; let fine = false;
+    for (let v = 0; v <= S; v++) for (let u = 0; u <= S; u++) if (f.close[(bj + v) * f.nx + bi + u]) fine = true;
+    const n = fine ? 1 : S, i0 = Math.floor(gi / n) * n, j0 = Math.floor(gj / n) * n, u = (gi - i0) / n, v = (gj - j0) / n, h = (i: number, j: number): number => f.at(f.x0 + i * CELL, f.z0 + j * CELL) - 0.55;
+    return u + v <= 1 ? h(i0, j0) + (h(i0 + n, j0) - h(i0, j0)) * u + (h(i0, j0 + n) - h(i0, j0)) * v : h(i0 + n, j0 + n) + (h(i0, j0 + n) - h(i0 + n, j0 + n)) * (1 - u) + (h(i0 + n, j0) - h(i0 + n, j0 + n)) * (1 - v);
+  };
+  let worst = 0, at = 0;
+  for (let s = 0; s < L; s += 2) { const a = t.at(s, -H), b = t.at(s, H), ha = f.at(a.x, a.z), hb = f.at(b.x, b.z);
+    for (let d = -H + 0.5; d <= H - 0.5; d += 1) { const p = t.at(s, d), o = tile(p.x, p.z) - (ha + (hb - ha) * (d + H) / (2 * H)); if (o > worst) { worst = o; at = s; } } }
+  assert.ok(worst < 0.3, `${id}: the slope stands ${worst.toFixed(2)} m over the road at ${at}`);
+});

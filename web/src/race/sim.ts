@@ -104,7 +104,7 @@ const EDGE: [number, number, number] = [0, 0, 0];
 /** What a barrier takes: speed lost per m/s of the blow above `from`, and the share of the speed the first touch costs (at most `first`, reached at 45 m/s). Strong enough that a car left to bounce round tight lanes is well behind one driven round them (tests/walls.test.ts). */
 export const WALL = { from: 2, blow: 1.0, first: 0.18, stun: 0.8 }; // stun: share of the throttle a hard knock takes away while it fades (a third of a second)
 /** Seconds a full bar lasts when let go all at once, and its pull, m/s². */
-const BURST = 2.2, BURST_PULL = 9.8; // worth what holding the bar down is worth, so times before and after it compare (tests/sim.test.ts)
+const BURST = 2.2, BURST_PULL = 9.0; // worth what holding the bar down is worth, so times before and after it compare (tests/sim.test.ts)
 /** The full turn on the ground: seconds it takes, the nitro it costs and the wait before another. */
 export const TURN = { time: 0.9, cost: 0.15, wait: 6 };
 const SPINE = [-AXLE, 0, AXLE];
@@ -361,19 +361,26 @@ export class CarSim {
 
 const lines = new WeakMap<Track, Map<number, Float32Array>>();
 /** Racing line as metres right of centre: each point is pulled towards the chord of its neighbours, inside the kerb margin. */
+/** The road's half width at point i against the usual (ROAD / 2): 1 on a test's bare straight. */
+const wide = (t: Track, i: number): number => (t.half ? t.half[i % t.n] / (ROAD / 2) : 1);
 const racingLine = (t: Track, margin: number): Float32Array => {
   let m = lines.get(t); if (!m) lines.set(t, (m = new Map())); let off = m.get(margin); if (off) return off;
-  off = new Float32Array(t.n); const n = t.n;
+  // Worked out in metres on the ground, where the bends are, and kept the same share of the road's half from the middle whatever its width;
+  // handed back in the across-the-road measure the drivers steer by (Track.near: the kerb always at ROAD / 2)
+  const n = t.n, r = new Float32Array(n), k = (i: number): number => wide(t, i);
   for (const span of [24, 16, 10, 6]) for (let it = 0; it < 120; it++) for (let i = 0; i < n; i++) {
     const a = (i + n - span) % n, b = (i + span) % n;
-    const mx = (t.x[a] - t.tz[a] * off[a] + t.x[b] - t.tz[b] * off[b]) / 2 - t.x[i], mz = (t.z[a] + t.tx[a] * off[a] + t.z[b] + t.tx[b] * off[b]) / 2 - t.z[i];
-    off[i] = clamp(off[i] + 0.5 * (-mx * t.tz[i] + mz * t.tx[i] - off[i]), -margin, margin);
+    const mx = (t.x[a] - t.tz[a] * r[a] + t.x[b] - t.tz[b] * r[b]) / 2 - t.x[i], mz = (t.z[a] + t.tx[a] * r[a] + t.z[b] + t.tx[b] * r[b]) / 2 - t.z[i];
+    const most = Math.min(margin * k(i), (ROAD / 2) * k(i) - 2.2 - 25 * Math.abs(t.k[i]) * clamp((5.7 - (ROAD / 2) * k(i)) / 0.5, 0, 1)); // and never closer than 2.2 m to the kerb, however narrow the street, and on the narrowest lanes more in a tight bend, where the car's nose and tail swing out over its line
+    r[i] = clamp(r[i] + 0.5 * (-mx * t.tz[i] + mz * t.tx[i] - r[i]), -most, most);
   }
-  m.set(margin, off); return off;
+  off = r.map((v, i) => v / k(i)); m.set(margin, off); return off;
 };
 /** Speed for each point of a line: what the corner allows, then backwards so there is room to brake. */
 const speeds = (t: Track, off: Float32Array, corner: number, brake: number): Float32Array => {
-  const n = t.n, px = (i: number): number => t.x[i] - t.tz[i] * off[i], pz = (i: number): number => t.z[i] + t.tx[i] * off[i], v = new Float32Array(n);
+  // the line is given across the road as the drivers steer (the kerb at ROAD / 2); the bend it makes is measured on the ground: on a narrow street the same line is tighter
+  const n = t.n, H = ROAD / 2, g = (i: number): number => { const d = off[i], a = Math.abs(d); return a <= H ? d * wide(t, i) : Math.sign(d) * (a - H + H * wide(t, i)); };
+  const px = (i: number): number => t.x[i] - t.tz[i] * g(i), pz = (i: number): number => t.z[i] + t.tx[i] * g(i), v = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     const a = (i + n - 6) % n, b = (i + 6) % n, ux = px(i) - px(a), uz = pz(i) - pz(a), wx = px(b) - px(i), wz = pz(b) - pz(i);
     const k = Math.abs(Math.atan2(ux * wz - uz * wx, ux * wx + uz * wz)) / ((Math.hypot(ux, uz) + Math.hypot(wx, wz)) / 2);
@@ -448,7 +455,8 @@ export class Rival {
     this.paceB = speeds(t, n, c.spec.grip * (c.spec.wet ? WET_GRIP : 1) * 0.74 * this.skill ** 2, (c.spec.brake ?? 14) * BITE * (c.spec.wet ? WET_BITE : 1) * 0.77 * this.skill);
   }
   drive(t: Track, all: CarSim[], player: CarSim, time: number, traffic: Vehicle[] = []): Input {
-    const c = this.car, v = c.speed, kerb = ROAD / 2 - 2;
+    // two metres of real road kept to the kerb: on a narrow street that is more of the across-the-road measure the drivers steer by
+    const c = this.car, v = c.speed, kerb = ROAD / 2 - 2 * Math.max(1, ROAD / 2 / (t.halfAt ? t.halfAt(c.s) : ROAD / 2));
     if (c.air) { const o = this.out; o.steer = 0; o.throttle = 1; o.brake = 0; o.nitro = false; return o; } // hands off until it is down
     this.line ??= racingLine(t, clamp(4.4 + this.lane * 0.3, 3.8, 5));
     this.pace ??= speeds(t, this.line, c.spec.grip * (c.spec.wet ? WET_GRIP : 1) * 0.74 * this.skill ** 2, (c.spec.brake ?? 14) * BITE * (c.spec.wet ? WET_BITE : 1) * 0.77 * this.skill);
@@ -457,7 +465,10 @@ export class Rival {
     const lines = this.via ? this.lineB! : this.line, paces = this.via ? this.paceB! : this.pace, within = this.via && c.s > this.via.a + 6 && c.s < this.via.b - 6;
     if (time > this.nextSlip) { this.slipKind = this.random() < 0.5 ? 1 : -1; this.slipUntil = time + 1.1; this.nextSlip = time + 14 + this.random() * 22; }
     const slip = this.seed && !within && time < this.slipUntil ? this.slipKind : 0;
-    const look = 9 + v * 0.55, ai = Math.floor((c.s + look) / t.step) % t.n;
+    // Aiming far across a tight bend cuts its inside, into the corner house on a narrow street: the point aimed at is kept close enough
+    // that the straight line to it passes no more than 1.2 m inside the bend
+    let tightest = 0; for (let o = 0; o <= 9 + v * 0.55; o += 3) tightest = Math.max(tightest, Math.abs(t.k[Math.floor((c.s + o) / t.step) % t.n]));
+    const look = Math.max(6, Math.min(9 + v * 0.55, Math.sqrt(9.6 / Math.max(tightest, 1e-4)))), ai = Math.floor((c.s + look) / t.step) % t.n;
     // In a field the side a driver likes stays half a metre inside the kerb: the wide-line rival otherwise ran its exits along the barrier (Beyoglu, Balat).
     // Alone (the scripted runs that set the time and drift targets) the line is left as it was.
     const edge = all.length > 1 ? 0.5 : 0; let d = clamp(lines[ai] + this.lane * 0.3, edge - kerb, kerb - edge), hold = 99, push = 0; // hold: speed cap behind a car; push: wheel away from one alongside
@@ -504,7 +515,7 @@ export class Rival {
     if (!within) d = clamp(d, edge - kerb, kerb - edge); const slew = dodge < 9 ? 0.25 : 0.05; this.shift += clamp(d - lines[ai] - this.shift, -slew, slew); // giving room or going round keeps the same half metre off the kerb
     const aimD = this.via ? lines[ai] + this.shift : clamp(lines[ai] + this.shift, -kerb, kerb);
     const room = this.via && edge ? outer(this.via, c.s + look + 16) - 2.4 : 99; // in a field: ahead of the lane's mouth closing
-    const p = t.at(c.s + (dodge < 2 ? look * 0.85 : look), this.via && aimD * this.via.side > room ? room * this.via.side : aimD, this.aim), want = Math.atan2(-(p.x - c.x), -(p.z - c.z)), going = v > 5 ? Math.atan2(-c.vx, -c.vz) : c.h;
+    const p = t.at(c.s + (dodge < 2 ? (9 + v * 0.55) * 0.85 : dodge < 9 ? 9 + v * 0.55 : look), /* going round something the far point is kept */ this.via && aimD * this.via.side > room ? room * this.via.side : aimD, this.aim), want = Math.atan2(-(p.x - c.x), -(p.z - c.z)), going = v > 5 ? Math.atan2(-c.vx, -c.vz) : c.h;
     // Aim at a point ahead, lean on the bend already there, and damp the swing so the wheel does not hunt.
     const turn = (-2 * Math.max(v, 8) * Math.sin(wrap(want - going))) / Math.hypot(p.x - c.x, p.z - c.z) * 1.25 - 0.25 * (c.turnRate - v * t.k[(c.idx + 4) % t.n]);
     const lead = c.progress(t) - player.progress(t), help = clamp(-lead / 3000, -0.015, 0.02); // small and only in the target speed

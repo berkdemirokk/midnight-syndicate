@@ -88,7 +88,8 @@ export class Tape {
   show(t: number): void {
     if (!this.count) return; const F = this.F, n = this.count; t = Math.max(this.start, Math.min(this.end, t));
     // the sample at or before t: from the last one shown when going on, from the start when going back
-    let i = this.at >= 0 && this.data[this.slot(this.at) * F] <= t ? this.at : 0; while (i + 1 < n && this.data[this.slot(i + 1) * F] <= t) i++;
+    // (a sample's time is kept in single precision, a hair off the clock it was taken at: asked for that very moment, it still counts as reached)
+    let i = this.at >= 0 && this.data[this.slot(this.at) * F] <= t + 1e-4 ? this.at : 0; while (i + 1 < n && this.data[this.slot(i + 1) * F] <= t + 1e-4) i++;
     const S = this.race.smash;
     if (S && this.base) {
       let moved = false;

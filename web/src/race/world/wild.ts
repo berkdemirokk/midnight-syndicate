@@ -50,6 +50,9 @@ export const wild = (lay: Layout, pick: (s: number) => Pair): void => {
     for (let k = 0; k < pieces; k++) { const h = k ? 1.5 + r() * 3 : 5 + r() * 12, lean = 0.08 + r() * 0.22, c0 = STONE[Math.floor(r() * STONE.length)], tone = 0.8 + r() * 0.4, look: Look = { c: [c0[0] * tone, c0[1] * tone, c0[2] * tone] }, back = k ? 0.6 : 1.2 + r() * 1.6, turn = (r() - 0.5) * 0.7, w = 2 + r() * 2.2, ln = 2.6 + r() * 2.4;
       for (const [b, full] of [[p.near, true], [p.far, false]] as const) { b.at(s, sd * (edge + back), 0, turn); const u = b.part(sd * 1.1, 0, 0, 0, -sd * lean); b.box(w, h, ln, 0, h / 2 - 0.8, 0, look, full ? 'lrtfk' : sd > 0 ? 'lt' : 'rt'); u(); } }
   }
+  // Scree at the foot of the cut: broken stones fallen from the face onto the level ground before it, a few pale, most the colour of the rock
+  for (const sd of [-1, 1]) for (let s = 0; s < L; s += 2.2) if (lay.open(s, sd) === 'rock' && r() < 0.8) { const p = pick(s), z = 0.25 + r() * 0.6, c0 = STONE[Math.floor(r() * STONE.length)], tone = 0.75 + r() * 0.5;
+    p.near.at(s + r() * 2, sd * (edge + 0.6 + r() * 4.5), 0, r() * 6.28); p.near.box(z * (1 + r()), z * 0.6, z, 0, z * 0.25, 0, { c: [c0[0] * tone, c0[1] * tone, c0[2] * tone] }, 'lrtfk'); }
   // Guard rail on the drop side: posts every 4 m, one W-beam at bumper height
   for (const sd of [-1, 1]) for (let s = 0; s < L; s += 4) if ((lay.open(s, sd) === 'drop' && lay.open(s + 4, sd) === 'drop') || (lay.open(s, sd) !== 'rock' && lay.curve(s + 2) * sd < -BEND)) { // over the drop, and round the outside of every bend
     const p = pick(s), d = sd * (H + 0.75);

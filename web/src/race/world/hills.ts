@@ -52,7 +52,7 @@ const LAND: Record<PlaceId, Land> = {
   // Izmir: the Kordon is dead flat; Kadifekale (186 m) rises well inland
   izmir: { shape: 'shore', top: 16, steep: 0.063, from: 210, run: 260 },
   // Ankara is hilly: the citadel hill over Ulus, and rolling slopes round it
-  ankara: { shape: 'peak', top: 30, steep: 0.122, s: 415, from: 50, run: 280, swell: 6, wave: 0.6 },
+  ankara: { shape: 'peak', top: 30, steep: 0.1, s: 415, from: 50, run: 280, swell: 3, wave: 0.6 },
 };
 /** The two lands either side of a strait, as polygons [x, z], each closed far out on its own side. */
 export const straitLands = (t: Track): [number, number][][] => {
@@ -70,7 +70,7 @@ export const followsRoad = (id: PlaceId): boolean => LAND[id].shape === 'road';
 export const CELL = 6, MARGIN = 190, FLAT = 21;
 
 export class Field {
-  readonly low: number; /** 1: open water; 2: the road's own deck over it */ readonly wet: Uint8Array; /** the land follows the road: drawn everywhere but on open water */ readonly follows: boolean; readonly x0: number; readonly z0: number; readonly nx: number; readonly nz: number; readonly h: Float32Array;
+  readonly low: number; /** 1: open water; 2: the road's own deck over it */ readonly wet: Uint8Array; /** 1: within 24 m of the road's edge, where the land follows it (slopes draws it finer there) */ readonly close: Uint8Array; /** the land follows the road: drawn everywhere but on open water */ readonly follows: boolean; readonly x0: number; readonly z0: number; readonly nx: number; readonly nz: number; readonly h: Float32Array;
   constructor(tr: Track) {
     this.follows = LAND[tr.place].shape === 'road' && (!PLACES[tr.place].sea || !!PLACES[tr.place].strait); // a shore of its own lets its level water show through
     const t = tr.base; // the town is laid out along the forward road, whichever way the race runs
@@ -86,7 +86,7 @@ export class Field {
     const openAt = (sf: number, side: number): string | undefined => { for (const [a, b, sd, what] of place.open ?? []) if (sd === side && sf > a && sf < b) return what; return undefined; };
     const rise = (sf: number): number => climbAt(t.place, sf, L);
     /** Cells on the water side of a shore: kept at 0 to the end. */
-    const water = (this.wet = new Uint8Array(nx * nz)), lands = straitLands(t), deck = lands.length ? 9 : 2;
+    const water = (this.wet = new Uint8Array(nx * nz)), lands = straitLands(t), deck = lands.length ? 9 : 2; const close = (this.close = new Uint8Array(nx * nz));
     for (let j = 1; j < nz - 1; j++) for (let i = 1; i < nx - 1; i++) {
       const x = x0 + i * CELL, z = z0 + j * CELL, k = j * nx + i; let v = 0;
       if (shore.length && !lands.length) { let best = 1e18, side = 0; for (const [px, pz, tx, tz] of shore) { const d = (x - px) ** 2 + (z - pz) ** 2; if (d < best) { best = d; side = (x - px) * -tz + (z - pz) * tx; } }
@@ -102,7 +102,8 @@ export class Field {
         const sf = t.fwd(near.s), side = Math.sign(near.d) || 1, beyond = Math.abs(near.d) - 7.5 - place.walk, what = openAt(sf, side);
         if (lands.length ? !lands.some(p => inside(p, x, z)) : what === 'water' && beyond > 0) water[k] = 1;
         if (land.shape === 'road' && beyond <= deck) { fixed[k] = 1; if (water[k]) water[k] = 2; }
-        if (land.shape === 'road') v = (rise(sf) + (beyond > 0 ? Math.max(-55, Math.min(34, (what === 'rock' ? Math.max(0, beyond - CELL) : beyond) * (what === 'drop' ? -1.1 : what === 'rock' ? 1 : what === 'water' ? 0 : 0.22))) : 0)) * Math.min(1, Math.min(i, j, nx - 1 - i, nz - 1 - j) / 16); // down to nothing at the grid's edge; a rock face only starts a cell back from the verge, so the slope's 12 m tiles never lie over the road's edge
+        if (land.shape === 'road' && beyond < 24) close[k] = 1;
+        if (land.shape === 'road') v = (rise(sf) + (beyond > 0 ? Math.max(-55, Math.min(34, Math.max(0, beyond - CELL * 1.6) * (what === 'drop' ? -1.1 : what === 'rock' ? 1 : what === 'water' ? 0 : 0.22))) : 0)) * Math.min(1, Math.min(i, j, nx - 1 - i, nz - 1 - j) / 16); // down to nothing at the grid's edge; the land beside the road only starts to rise or fall a cell and a half back from the verge, so the road is never tipped by the land at its kerb and no tile of the slope lies over it
       }
       h[k] = water[k] === 1 ? 0 : v;
     }
@@ -254,6 +255,8 @@ export const drape = (g: THREE.BufferGeometry, at: THREE.Vector3, field: Field, 
 /** Ground under the raised quarters: the flat land of the place stays where it was, this follows the hills just under the street.
  *  Where the land follows the road it is the whole ground, so it carries its own light: each corner is shaded by the slope it stands on
  *  against the sun, and turns from grass or earth to bare rock where it is steep (tint: [ground, rock]). */
+/** The colour woods give a slope seen from far off. */
+const WOOD = new THREE.Color(0x24331f);
 export const slopes = (field: Field, material: THREE.Material, tint?: [number, number, number?]): THREE.Mesh[] => {
   const STEP = field.follows ? 2 : 3, tiles = new Map<string, { p: number[]; c: number[] }>(), sun = new THREE.Vector3(...hr.dir).normalize(), night = new THREE.Color(hr.land);
   const g = new THREE.Color(tint?.[0] ?? hr.land), rock = new THREE.Color(tint?.[1] ?? hr.land), warm = hr.sun && hr.lamp > 0 ? [0.95, 0.72, 0.6] : [1, 1, 1], c = new THREE.Color(), dry = g.clone().lerp(new THREE.Color(0x8a7a50), 0.6), snow = new THREE.Color(0xeef2f7), moon = new THREE.Color(0x4a5a86);
@@ -262,15 +265,35 @@ export const slopes = (field: Field, material: THREE.Material, tint?: [number, n
     // mottled: brighter and darker tufts, broad drier patches; snow above the snow line where the place has one
     const tuft = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453, n = tuft - Math.floor(tuft), patch = 0.5 + 0.5 * Math.sin(x * 0.031 + Math.sin(z * 0.023) * 2) * Math.cos(z * 0.027 + x * 0.008);
     if (!hr.sun) return tint ? c.copy(g).lerp(rock, Math.min(1, Math.max(0, (1 - up - 0.18) * 3))).lerp(moon, 0.5).multiplyScalar(0.17 * (0.8 + 0.6 * Math.max(0, lit)) * (0.6 + 0.8 * n) * (0.8 + 0.4 * patch)) : c.copy(night).multiplyScalar(0.6 + 0.4 * up); // moonlight on the slopes, mottled, the steep rock apart from the grass: not one flat dark sheet
+    // far off the slopes read as woods and scrub, not paint: broad dark blotches of trees on the gentler ground, a lighter scrub between
+    const woods = 0.5 + 0.5 * Math.sin(x * 0.019 + Math.sin(z * 0.013 + x * 0.004) * 2.6) * Math.cos(z * 0.017 - x * 0.006 + Math.sin(x * 0.011) * 1.7), wood = Math.max(0, Math.min(1, (woods - 0.56) * 5)) * Math.max(0, Math.min(1, (up - 0.72) * 6));
     c.copy(g).lerp(dry, patch * patch * 0.8).lerp(rock, Math.min(1, Math.max(0, (1 - up - 0.18) * 3))); if (tint?.[2] !== undefined) c.lerp(snow, Math.min(1, 1.7 * Math.min(1, Math.max(0, (field.at(x, z) - tint[2]) / 10)) * Math.max(0, up * 1.3 - 0.35) * (patch < 0.62 ? 1 : 0.25) * (0.7 + 0.4 * n))); // in patches, and not on the steep
+    // then the trees over all of it, snow or grass: the blotches of wood, and single dark trees scattered over the open ground between
+    if (tint) c.lerp(WOOD, Math.min(0.92, wood * (0.7 + 0.3 * n) + (n > 0.78 ? 0.55 : 0) * Math.max(0, Math.min(1, (up - 0.8) * 8))));
     c.multiplyScalar((0.5 + 0.75 * Math.max(0, lit)) * (0.78 + 0.44 * n)); return c.setRGB(c.r * warm[0], c.g * warm[1], c.b * warm[2]);
   };
+  // Near the road, where the land follows it, the tiles are one cell (6 m), so a slope rising from the verge never lies over the road's
+  // surface between its edges; farther off two cells. Where the two sizes meet, each side hangs a skirt down from its edge to hide the seam.
+  const fine = (i: number, j: number): boolean => { if (!field.follows) return false; for (let v = 0; v <= STEP; v++) for (let u = 0; u <= STEP; u++) { const a = i + u, b = j + v; if (a < field.nx && b < field.nz && field.close[b * field.nx + a]) return true; } return false; };
+  const bag = (i: number, j: number): { p: number[]; c: number[] } => { const key = `${Math.floor(i / 48)},${Math.floor(j / 48)}`; let p = tiles.get(key); if (!p) tiles.set(key, (p = { p: [], c: [] })); return p; };
+  const put = (p: { p: number[]; c: number[] }, x: number, y: number, z: number): void => { p.p.push(x, y, z); if (field.follows && tint) { const k = shade(x, z); p.c.push(k.r, k.g, k.b); } };
+  const tile = (i: number, j: number, n: number): boolean => {
+    let most = 0, dry = 0, deck = 0; for (let v = 0; v <= n; v++) for (let u = 0; u <= n; u++) { const k = (j + v) * field.nx + i + u; most = Math.max(most, Math.abs(field.h[k])); dry += field.wet[k] ? 0 : 1; deck += field.wet[k] === 2 ? 1 : 0; }
+    if (field.follows ? !dry || deck : most < 0.05) return false; // over the water a bridge carries the road; nothing stands under it
+    const p = bag(i, j), x = field.x0 + i * CELL, z = field.z0 + j * CELL, s = n * CELL, y = -0.55; // a little deep: in a hollow these flat triangles run above the land they stand for
+    for (const [a, b] of [[0, 0], [0, s], [s, 0], [s, 0], [0, s], [s, s]]) put(p, x + a, y, z + b);
+    return true;
+  };
+  const skirt = (i: number, ax: number, az: number, bx: number, bz: number, j: number): void => { const p = bag(i, j); for (const [x, y, z] of [[ax, -0.55, az], [bx, -0.55, bz], [bx, -4.55, bz], [ax, -0.55, az], [bx, -4.55, bz], [ax, -4.55, az]] as const) put(p, x, y, z); };
   for (let j = 0; j + STEP < field.nz; j += STEP) for (let i = 0; i + STEP < field.nx; i += STEP) {
-    let most = 0, dry = 0, deck = 0; for (let v = 0; v <= STEP; v++) for (let u = 0; u <= STEP; u++) { const k = (j + v) * field.nx + i + u; most = Math.max(most, Math.abs(field.h[k])); dry += field.wet[k] ? 0 : 1; deck += field.wet[k] === 2 ? 1 : 0; }
-    if (field.follows ? !dry || deck : most < 0.05) continue; // over the water a bridge carries the road; nothing stands under it
-    const key = `${Math.floor(i / 48)},${Math.floor(j / 48)}`; let p = tiles.get(key); if (!p) tiles.set(key, (p = { p: [], c: [] }));
-    const x = field.x0 + i * CELL, z = field.z0 + j * CELL, s = STEP * CELL, y = -0.55; // deep: in a hollow these wide triangles run above the land they stand for
-    for (const [a, b] of [[0, 0], [0, s], [s, 0], [s, 0], [0, s], [s, s]]) { p.p.push(x + a, y, z + b); if (field.follows && tint) { const k = shade(x + a, z + b); p.c.push(k.r, k.g, k.b); } }
+    const here = fine(i, j);
+    if (here) { for (let v = 0; v < STEP; v++) for (let u = 0; u < STEP; u++) tile(i + u, j + v, 1); }
+    else if (!tile(i, j, STEP)) continue;
+    if (!field.follows) continue;
+    // a skirt along each edge this block shares with a block of the other size
+    const x = field.x0 + i * CELL, z = field.z0 + j * CELL, s = STEP * CELL;
+    for (const [di, dj, ax, az, bx, bz] of [[-1, 0, x, z, x, z + s], [1, 0, x + s, z, x + s, z + s], [0, -1, x, z, x + s, z], [0, 1, x, z + s, x + s, z + s]] as const) {
+      const ni = i + di * STEP, nj = j + dj * STEP; if (ni < 0 || nj < 0 || ni + STEP >= field.nx || nj + STEP >= field.nz) continue; if (fine(ni, nj) !== here) skirt(i, ax, az, bx, bz, j); }
   }
   const own = field.follows && tint ? new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }) : material;
   return [...tiles.values()].map(p => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(p.p, 3)); if (p.c.length) geo.setAttribute('color', new THREE.Float32BufferAttribute(p.c, 3)); geo.computeBoundingSphere(); return new THREE.Mesh(geo, own); });

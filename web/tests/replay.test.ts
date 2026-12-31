@@ -40,9 +40,9 @@ test('knocked cones lie where they lay at that moment, going on or going back', 
   assert.ok(S.knocks > 0, 'something was knocked over');
   tape.begin();
   for (const i of [at.length - 1, Math.floor(at.length / 2), 3, at.length - 2]) {
-    const want = at[i]; if (!want) continue; tape.show(want.t);
+    const want = at[i]; if (!want || want.t < tape.start) continue; /* a moment the full tape has already let go of */ tape.show(want.t);
     assert.deepEqual(Array.from(S.state), want.state, `state at ${want.t.toFixed(1)}`);
-    S.x.forEach((x, j) => assert.ok(Math.abs(x - want.x[j]) < 1e-3, `cone ${j} at ${want.t.toFixed(1)}`));
+    S.x.forEach((x, j) => assert.ok(Math.abs(x - want.x[j]) < 1e-3, `cone ${j} at ${want.t.toFixed(1)}: ${x} not ${want.x[j]}, state ${S.state[j]} ${want.state[j]}, tape ${tape.start.toFixed(1)}-${tape.end.toFixed(1)}, sample ${i} of ${at.length}`));
   }
   tape.finish();
 });

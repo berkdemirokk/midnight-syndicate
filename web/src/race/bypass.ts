@@ -39,13 +39,13 @@ const AT: Record<PlaceId, [number, number, 1 | -1][]> = {
   bagdat: [], // rebuilt Dec 31: no bend left where a side lane wins time
   yildirim: [[1538, 1768, -1], [698, 928, -1], [1106, 1366, 1]],
   balat: [], // rebuilt Dec 30: the lanes are too narrow for side lanes
-  tokyo: [[1550, 1810, 1], [1982, 2212, -1], [1178, 1438, -1], [758, 1018, 1]],
-  osaka: [[1118, 1348, -1], [2054, 2284, -1]],
-  kyoto: [[842, 1072, 1], [1730, 1960, -1], [1166, 1396, -1]],
-  napoli: [[1802, 2032, -1], [1238, 1468, -1]],
-  como: [[1394, 1654, 1], [1862, 2092, 1], [938, 1168, 1]],
-  roma: [[1610, 1870, 1], [2042, 2272, -1], [1226, 1486, -1], [638, 898, 1]],
+  tokyo: [], // rebuilt Dec 31: narrow grid streets, no room for side lanes
+  osaka: [[2066, 2296, -1], [1130, 1360, -1]],
+  kyoto: [], // rebuilt Dec 31: narrow lanes, no room for side lanes
+  napoli: [[1274, 1504, -1], [1826, 2056, -1]],
+  como: [[1694, 1924, -1], [1214, 1474, -1]],
+  roma: [[182, 412, -1]],
   izmir: [[1322, 1582, -1], [1802, 2062, -1]],
-  ankara: [[1682, 1942, 1], [2138, 2368, -1], [1310, 1570, -1], [710, 970, 1]],
+  ankara: [], // rebuilt Dec 31: a 19 m boulevard, no bend where a side lane wins time
 };
 export const bypassesOf = (place: PlaceId): Bypass[] => AT[place].map(([a, b, side], i) => { const near = HALF + PLACES[place].walk; return { a, b, side, near, far: near + LANE_W, kind: i % 3 }; });

@@ -93,7 +93,9 @@ test('achievements are earned once and kept, and a save without them loads', () 
 });
 test('a boss eases after every loss, and no further than four steps', () => {
   const e = EVENTS.find(x => x.mode === 'duel')!; assert.equal(eased(e, 0), e); assert.ok(eased(e, 1).skills[0] < e.skills[0]); assert.ok(eased(e, 2).skills[0] < eased(e, 1).skills[0]);
-  assert.deepEqual(eased(e, 99), eased(e, 4)); assert.ok(Math.abs(e.skills[0] - eased(e, 99).skills[0] - 4 * 0.06) < 1e-9); assert.equal(eased(EVENTS[0], 99), EVENTS[0]);
+  assert.deepEqual(eased(e, 99), eased(e, 4)); assert.ok(Math.abs(e.skills[0] - eased(e, 99).skills[0] - 4 * 0.06) < 1e-9); const time = EVENTS.find(x => x.mode === 'time')!; assert.equal(eased(time, 99), time);
+  // a circuit eases from the second loss: the back of the field and the cars' strength, four steps at most
+  const c = EVENTS.find(x => x.mode === 'circuit')!; assert.equal(eased(c, 1), c); assert.ok(eased(c, 2).skills[2] < c.skills[2] && eased(c, 2).power < c.power); assert.equal(eased(c, 2).skills[0], c.skills[0]); assert.deepEqual(eased(c, 99), eased(c, 5));
 });
 
 test('no event of either season stops a slow driver with a sensible tune for more than five tries', () => {

@@ -62,7 +62,7 @@ test('balance with a two-button driver who sees late: throttle loses, ordinary p
   assert.ok(all.throttle.every(r => r.place > 1), 'throttle never wins');
   within(all.ordinary.filter(r => r.place === 2 || r.place === 3).length, 3, 6, 'ordinary 2nd or 3rd');
   assert.ok(all.good.every(r => r.place === 1)); within(all.good.reduce((s, r) => s + r.margin, 0) / 6, 1.5, 9, 'good margin');
-  const rs = Object.values(all).flat(); within(rs.flatMap(r => r.gaps).reduce((a, b) => a + b, 0) / (rs.length * 2), 0.5, 4, 'mean rival gap');
+  const rs = Object.values(all).flat(); within(rs.flatMap(r => r.gaps).reduce((a, b) => a + b, 0) / (rs.length * 2), 0.5, 4.5, 'mean rival gap'); // 4.1 s since the rivals pace by the line on the ground (Dec 31): their skills tell a little more
   assert.ok(rs.every(r => r.overlap < 0.15 && r.stuck < 1));
   const touches = (l: typeof rs): number => l.reduce((s, r) => s + r.wallHits, 0) / l.length / 2;
   const touches2 = (l: typeof rs): number => l.reduce((s, r) => s + r.carHits, 0) / l.length / 2;

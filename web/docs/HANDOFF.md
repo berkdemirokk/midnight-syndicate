@@ -14,11 +14,11 @@ Only what a changed lap makes meaningless. Stars, places, money, cars and every 
 
 | What | Where | Why | How |
 |---|---|---|---|
-| Best times and ghosts of every event on Bosphorus (`coast`), Balat, and (Dec 31) Beyoglu, Nisantasi, Galata and Bagdat | `readSave` in career.ts (`MAP_REV` in place.ts: all six at 2; `Save.maps`), ghost keys get `@2` | the laps were rebuilt | dropped once, when a save older than the rebuild is read |
+| Best times and ghosts of every event on Bosphorus (`coast`), Balat, and (Dec 31) Beyoglu, Nisantasi, Galata, Bagdat, then Yildirim, Tokyo, Napoli, Como, Roma, Osaka, Kyoto, Izmir and Ankara (new laps or new road widths) | `readSave` in career.ts (`MAP_REV` in place.ts: all fifteen at 2; `Save.maps`), ghost keys get `@2` | the laps were rebuilt | dropped once, when a save older than the rebuild is read |
 | Best and drift score of c1e4, c2e3, c7e4 | `MOVED` in career.ts | these drifts moved from the Bosphorus to Galata (c1e4) and Beyoglu (c2e3, c7e4): the new Bosphorus bends are too wide to hold a slide | dropped once, same rule |
 | Best and score of the chases c4e4 and c6e1 | `MOVED` in career.ts | moved off the new, narrow Beyoglu (to Bagdat and Nisantasi): three police cars boxed a good driver in | dropped once, same rule |
 | Best and drift score of c11e3 | `MOVED` in career.ts | moved from the new 18 m Bagdat to Nisantasi: a car left alone scored a podium on the wide avenue | dropped once, same rule |
-| Game Center: times on the rebuilt roads go to new boards `se.best.coast2`, `se.best.balat2`, `se.best.beyoglu2`, `se.best.nisantasi2`, `se.best.galata2`, `se.best.bagdat2`; Uludag has `se.best.uludag` | ios/GameCenter.swift | old boards hold times on the old laps | the owner must create the seven boards in App Store Connect |
+| Game Center: times on the rebuilt roads go to new boards `se.best.coast2`, `se.best.balat2`, `se.best.beyoglu2`, `se.best.nisantasi2`, `se.best.galata2`, `se.best.bagdat2`, and (Dec 31) `se.best.yildirim2`, `se.best.tokyo2`, `se.best.napoli2`, `se.best.como2`, `se.best.roma2`, `se.best.osaka2`, `se.best.kyoto2`, `se.best.izmir2`, `se.best.ankara2`; Uludag has `se.best.uludag` | ios/GameCenter.swift | old boards hold times on the old laps | the owner must create these sixteen boards in App Store Connect |
 
 Not wiped: c15e4 (Balat) is a knockout again instead of a drag (the quay no longer runs 402 m); its stars stay, and its best is already dropped with Balat's. Uludag is new, so it has nothing to drop; it joins the daily and weekly pool from 2027-01-11 (no released version has that pool yet).
 

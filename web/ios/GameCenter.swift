@@ -23,9 +23,9 @@ final class GameCenter: NSObject, WKScriptMessageHandler, GKMatchmakerViewContro
     // These must be created in App Store Connect (format: elapsed time to 1/100 s, lower is better).
     // coast, balat, beyoglu, nisantasi, galata and bagdat were rebuilt to new laps (src/race/place.ts MAP_REV): their times go to new boards, the old ones keep the old laps
     private let boards = ["coast": "se.best.coast2", "beyoglu": "se.best.beyoglu2", "nisantasi": "se.best.nisantasi2",
-                          "galata": "se.best.galata2", "bagdat": "se.best.bagdat2", "yildirim": "se.best.yildirim",
-                          "balat": "se.best.balat2", "uludag": "se.best.uludag", "tokyo": "se.best.tokyo", "napoli": "se.best.napoli", "como": "se.best.como", "roma": "se.best.roma", "osaka": "se.best.osaka",
-        "kyoto": "se.best.kyoto", "izmir": "se.best.izmir", "ankara": "se.best.ankara",
+                          "galata": "se.best.galata2", "bagdat": "se.best.bagdat2", "yildirim": "se.best.yildirim2",
+                          "balat": "se.best.balat2", "uludag": "se.best.uludag", "tokyo": "se.best.tokyo2", "napoli": "se.best.napoli2", "como": "se.best.como2", "roma": "se.best.roma2", "osaka": "se.best.osaka2",
+        "kyoto": "se.best.kyoto2", "izmir": "se.best.izmir2", "ankara": "se.best.ankara2",
                           // the weekly trial: a recurring leaderboard that starts on a Monday 00:00 UTC and resets every 7 days
                           "weekly": "se.weekly",
                           // from week 2027-W02 the trial draws from every road and car, so its times go to a board of their own

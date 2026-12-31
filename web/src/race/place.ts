@@ -118,7 +118,7 @@ export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagd
    *  The corners are rounded wide (55 m): with tighter ones a car left alone, bounced round by the barriers, ran as fast as a careful driver. */
   yildirim: { country: 'tr', name: { tr: 'Yıldırım Mahallesi', en: 'Yildirim Quarter' },
     pts: blocks([[0, 280], [7, 130, 500], [-5, -30, 500], [4, -180, 500], [0, -300], [130, -300], [130, -185], [260, -185], [260, -300], [385, -300], [385, -40], [270, -40], [270, 100], [140, 100], [140, 215], [270, 215], [270, 340], [0, 340]], 55),
-    sea: 0, walk: 5, lots: [{ what: 'mosque', s: 300, len: 62, side: 1, set: 30 }],
+    width: [[0, 6], [598, 6], [678, 7.5], [948, 7.5], [1006, 6], [1086, 7.5], [1386, 7.5], [1466, 6], [1518, 7.5], [1788, 7.5], [1868, 6]], sea: 0, walk: 5, lots: [{ what: 'mosque', s: 300, len: 62, side: 1, set: 30 }],
     houses: { kinds: [2, 6, 3, 5, 1], floors: (_s, x) => (x < 0.12 ? 3 : x < 0.38 ? 4 : x < 0.78 ? 5 : 6), tall: 0.96, block: 0.8, arcade: 0, plain: true },
     street: { parked: 0.55, trees: 0.08, cafe: 0.12, scooter: 0.32, people: 1, garland: 0, wires: 22, edge: 'kerb' } },
   /** Balat: the Golden Horn shore road, water on the left, then up into the quarter's narrow cobbled lanes, bend after bend between rows of bay-windowed
@@ -144,58 +144,58 @@ export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagd
     street: { parked: 0, trees: 0, cafe: 0, scooter: 0, people: 0, garland: 0, wild: true } },
   /** Tokyo: a neon avenue past a crossing under giant screens, then block after block of narrow buildings with a sign for every floor. */
   tokyo: { country: 'jp', name: { tr: 'Tokyo', en: 'Tokyo' },
-    pts: blocks([[0, 320], [0, 40], [-34, -130], [-34, -330], [110, -400], [240, -330], [240, -180], [120, -90], [120, 40], [250, 90], [370, 10], [450, 130], [400, 270], [260, 250], [150, 300], [120, 420], [20, 420]], 52),
-    sea: 0, walk: 4.5, lots: [{ what: 'screens', s: 330, len: 58, side: 1, set: 24 }, { what: 'rail', s: 552, len: 13, side: 1, set: 0 }, { what: 'rail', s: 552, len: 13, side: -1, set: 0 }],
+    pts: blocks([[0, 320], [0, 40], [-34, -130], [-34, -330], [70, -330, 38], [70, -230, 38], [160, -230, 38], [160, -400, 38], [280, -400, 38], [280, -110, 38], [190, -110, 38], [190, 10, 38], [340, 10, 38], [340, 150, 38], [240, 150, 38], [240, 270, 38], [390, 270, 34], [390, 420, 40], [20, 420]], 52),
+    width: [[0, 6]], sea: 0, walk: 4.5, lots: [{ what: 'screens', s: 330, len: 58, side: 1, set: 24 }, { what: 'rail', s: 552, len: 13, side: 1, set: 0 }, { what: 'rail', s: 552, len: 13, side: -1, set: 0 }],
     houses: { kinds: [1], floors: (_s, x) => (x < 0.2 ? 4 : x < 0.55 ? 6 : x < 0.85 ? 7 : 9), tall: 1, block: 1, arcade: 0, tokyo: true },
     street: { parked: 0.1, trees: 0, cafe: 0, scooter: 0.18, people: 1.7, garland: 0, wires: 26 } },
   /** Naples: along the bay with the volcano across the water, past the castle, then up between tall houses hung with washing. */
-  napoli: { country: 'it', name: { tr: 'Napoli', en: 'Naples' }, pts: [[0, 320], [0, 110], [-10, -90], [0, -290], [14, -440], [70, -540], [170, -560], [240, -490], [236, -380], [170, -300], [180, -190], [270, -130], [350, -60], [340, 60], [240, 90], [190, 170], [230, 270], [200, 370], [110, 410], [30, 400]],
-    sea: 740, walk: 5.5, lots: [{ what: 'basilica', s: 1210, len: 64, side: 1, set: 30 }],
+  napoli: { country: 'it', name: { tr: 'Napoli', en: 'Naples' }, pts: [[0, 320], [-26, 150], [-78, 0], [-92, -170], [-56, -330], [4, -450], [70, -540], [170, -560], [240, -490], [236, -380], [170, -300], [180, -190], [270, -130], [350, -60], [340, 60], [240, 90], [190, 170], [230, 270], [200, 370], [110, 410], [30, 400]],
+    width: [[0, 8], [710, 8], [770, 6], [1174, 6], [1254, 7.5], [1524, 7.5], [1604, 6], [1726, 6], [1806, 7.5], [2076, 7.5], [2156, 6]], sea: 740, walk: 5.5, lots: [{ what: 'basilica', s: 1210, len: 64, side: 1, set: 30 }],
     paving: { from: 740, to: 1e5, stone: 'basalt' },
     houses: { kinds: [1], floors: (s, x) => (s < 740 ? (x < 0.6 ? 3 : 4) : x < 0.4 ? 3 : x < 0.85 ? 4 : 5), tall: 1, block: 1, arcade: 0, italy: 'napoli' },
     street: { parked: 0.14, trees: 0.3, cafe: 0.4, scooter: 0.6, people: 1.5, garland: 0, laundry: 34 } },
   /** Como: the lake shore under dark mountains, a round hall on the water, then the old town and its cathedral square. */
-  como: { country: 'it', name: { tr: 'Como', en: 'Como' }, pts: [[0, 340], [-6, 140], [16, -60], [-10, -260], [24, -420], [110, -490], [210, -450], [240, -340], [180, -240], [190, -120], [280, -50], [290, 70], [200, 130], [170, 230], [220, 330], [160, 430], [50, 430]],
-    sea: 720, walk: 5.5, lots: [{ what: 'duomo', s: 1180, len: 56, side: 1, set: 26 }],
+  como: { country: 'it', name: { tr: 'Como', en: 'Como' }, pts: [[0, 340], [0, 200], [28, 120], [-22, 30], [-34, -70], [24, -170], [30, -300], [-6, -380], [24, -440], [110, -490], [210, -450], [240, -340], [180, -240], [190, -120], [280, -50], [290, 70], [200, 130], [170, 230], [220, 330], [160, 430], [50, 430]],
+    width: [[0, 6.4], [1114, 6.4], [1194, 7.5], [1494, 7.5], [1574, 6.4], [1594, 6.4], [1674, 7.5], [1944, 7.5], [2024, 6.4]], sea: 720, walk: 5.5, lots: [{ what: 'duomo', s: 1180, len: 56, side: 1, set: 26 }],
     houses: { kinds: [1], floors: (_s, x) => (x < 0.55 ? 2 : x < 0.9 ? 3 : 4), tall: 1, block: 1, arcade: 0, italy: 'como' },
     street: { parked: 0.12, trees: 0.8, cafe: 0.45, scooter: 0.3, people: 1.1, garland: 24 } },
   /** Rome: past the great arena, then round the old centre between ochre palaces to a fountain square. */
   roma: { country: 'it', name: { tr: 'Roma', en: 'Rome' },
-    pts: blocks([[0, 340], [0, 60], [-26, -140], [-6, -340], [120, -440], [270, -400], [300, -260], [180, -160], [170, -20], [300, 40], [430, -10], [480, 130], [390, 250], [250, 220], [150, 300], [120, 430], [20, 430]], 52),
-    sea: 0, walk: 6, lots: [{ what: 'own', s: 300, len: 84, side: 1, set: 14, foot: [-24, 34, 48, 26] }, { what: 'own', s: 1460, len: 50, side: 1, set: 17, foot: [-4, 18, 10, 18] }],
+    pts: blocks([[0, 340], [0, 190], [70, 150, 40], [70, 10, 40], [-30, -60, 45], [-30, -340, 50], [150, -440, 70], [340, -330, 110], [350, -110, 110], [210, -10, 40], [250, 120, 40], [430, 150, 100], [440, 380, 100], [120, 440, 60], [20, 430]], 52),
+    width: [[0, 6.2], [82, 6.2], [162, 7.5], [432, 7.5], [512, 6.2], [1390, 6.2], [1470, 7.5], [1740, 7.5], [1820, 6.2]], sea: 0, walk: 6, lots: [{ what: 'own', s: 300, len: 84, side: 1, set: 14, foot: [-24, 34, 48, 26] }, { what: 'own', s: 1460, len: 50, side: 1, set: 17, foot: [-4, 18, 10, 18] }],
     paving: { from: -200, to: 1e5, stone: 'sampietrini' },
     houses: { kinds: [1], floors: (_s, x) => (x < 0.35 ? 3 : x < 0.85 ? 4 : 5), tall: 1, block: 1, arcade: 0, front: [11, 4.5] },
     street: { parked: 0.16, trees: 0.45, cafe: 0.5, scooter: 0.55, people: 1.5, garland: 0 } },
   /** Osaka: a canal lined with giant lit signs on the left, then the food streets behind it. */
   osaka: { country: 'jp', name: { tr: 'Osaka', en: 'Osaka' },
-    pts: [[0, 310], [0, 100], [0, -120], [-4, -330], [22, -440], [110, -490], [205, -445], [220, -345], [150, -260], [160, -155], [250, -110], [350, -165], [440, -95], [430, 35], [320, 85], [205, 60], [135, 130], [165, 235], [265, 290], [255, 390], [140, 435], [45, 420], [5, 370]],
-    sea: 640, walk: 4.5, inlet: 640, lots: [{ what: 'own', s: 1660, len: 56, side: 1, set: 30, foot: [-8, 16, 24, 40] }],
+    pts: [[0, 310], [0, 30], [-32, -60], [-36, -190], [-4, -260], [-4, -330], [22, -440], [110, -490], [205, -445], [220, -345], [150, -260], [160, -155], [250, -110], [350, -165], [440, -95], [430, 35], [320, 85], [205, 60], [135, 130], [165, 235], [265, 290], [255, 390], [140, 435], [45, 420], [5, 370]],
+    width: [[0, 7], [610, 7], [670, 6], [1030, 6], [1110, 7.5], [1380, 7.5], [1460, 6], [1966, 6], [2046, 7.5], [2316, 7.5], [2396, 6]], sea: 640, walk: 4.5, inlet: 640, lots: [{ what: 'own', s: 1660, len: 56, side: 1, set: 30, foot: [-8, 16, 24, 40] }],
     houses: { kinds: [1], floors: (_s, x) => (x < 0.3 ? 3 : x < 0.7 ? 5 : x < 0.92 ? 6 : 8), tall: 1, block: 1, arcade: 0, front: [6, 5] },
     street: { parked: 0.06, trees: 0, cafe: 0, scooter: 0.35, people: 1.8, garland: 0, wires: 30 } },
   /** Kyoto: dark timber town houses and paper lanterns, stone lanes, a five-storey pagoda and a row of red gates. */
   kyoto: { country: 'jp', name: { tr: 'Kyoto', en: 'Kyoto' },
-    pts: [[0, 330], [0, 150], [12, -30], [-6, -200], [12, -340], [90, -425], [190, -400], [215, -300], [165, -200], [200, -100], [300, -80], [390, -140], [470, -70], [455, 50], [350, 95], [290, 180], [330, 290], [265, 385], [150, 400], [75, 430], [14, 400]],
-    sea: 0, walk: 4, setts: [420, 1500], lots: [{ what: 'own', s: 330, len: 60, side: 1, set: 30, foot: [-10, 7, 14, 38] }, { what: 'own', s: 1580, len: 44, side: 1, set: 18, foot: [-6, 8, 12, 10] }],
+    pts: [[0, 330], [0, 240], [34, 170], [30, 80], [-12, 20], [-14, -90], [22, -160], [24, -250], [12, -340], [70, -420], [150, -400], [170, -330], [130, -270], [150, -200], [220, -180], [250, -110], [200, -50], [230, 20], [320, 30], [380, -40], [450, 0], [440, 90], [360, 120], [320, 190], [350, 270], [300, 340], [230, 330], [180, 390], [100, 430], [20, 410]],
+    width: [[0, 5.4]], sea: 0, walk: 4, setts: [420, 1500], lots: [{ what: 'own', s: 330, len: 60, side: 1, set: 30, foot: [-10, 7, 14, 38] }, { what: 'own', s: 1580, len: 44, side: 1, set: 18, foot: [-6, 8, 12, 10] }],
     paving: { from: -200, to: 1e5, stone: 'pale' },
     houses: { kinds: [1], floors: (_s, x) => (x < 0.85 ? 2 : 3), tall: 1, block: 1, arcade: 0, front: [6, 3.5] },
     street: { parked: 0.05, trees: 0.35, cafe: 0, scooter: 0.12, people: 1.1, garland: 0, edge: 'kerb' } },
   /** Izmir: the long quay with its palms and grass, the clock tower square, then the lanes of the old bazaar. */
   izmir: { country: 'tr', name: { tr: 'İzmir', en: 'Izmir' }, pts: [[0, 420], [0, 180], [8, -60], [-6, -300], [10, -500], [80, -590], [190, -580], [240, -480], [200, -370], [210, -250], [300, -180], [310, -60], [225, 20], [200, 140], [280, 230], [290, 350], [210, 440], [110, 500], [30, 490]],
-    sea: 850, walk: 7, lots: [{ what: 'own', s: 1400, len: 60, side: 1, set: 30, foot: [15, 4, 8, 25] }],
+    width: [[0, 9.5], [820, 9.5], [880, 6.2], [1222, 6.2], [1302, 7.5], [1602, 7.5], [1682, 6.2], [1702, 6.2], [1782, 7.5], [2082, 7.5], [2162, 6.2]], sea: 850, walk: 7, lots: [{ what: 'own', s: 1400, len: 60, side: 1, set: 30, foot: [15, 4, 8, 25] }],
     houses: { kinds: [1], floors: (s, x) => (s < 850 ? (x < 0.4 ? 6 : x < 0.8 ? 7 : 8) : x < 0.5 ? 2 : x < 0.85 ? 3 : 4), tall: 1, block: 1, arcade: 0, front: [10, 5] },
     street: { parked: 0.12, trees: 0, cafe: 0.5, scooter: 0.25, people: 1.4, garland: 24 } },
   /** Ankara: a broad boulevard of stone-faced offices and poplars, the old citadel floodlit on its hill, then the wooden houses below it. */
   ankara: { country: 'tr', name: { tr: 'Ankara', en: 'Ankara' },
-    pts: blocks([[0, 380], [0, 100], [6, -150], [0, -380], [140, -470], [290, -430], [310, -280], [195, -190], [200, -50], [330, 0], [470, -40], [530, 90], [450, 220], [300, 200], [180, 280], [190, 420], [90, 490], [10, 460]], 58),
-    sea: 0, walk: 7, lots: [{ what: 'own', s: 380, len: 70, side: 1, set: 34, foot: [-4, 30, 22, 22] }, { what: 'own', s: 1540, len: 50, side: 1, set: 24, foot: [-3, 4, 4, 12] }],
+    pts: blocks([[0, 380], [0, 100], [6, -150], [0, -380], [200, -480, 130], [380, -380, 130], [380, -60, 110], [560, 40, 130], [560, 360, 130], [300, 500, 110], [10, 460]], 58),
+    width: [[0, 9.5]], sea: 0, walk: 7, lots: [{ what: 'own', s: 380, len: 70, side: 1, set: 34, foot: [-4, 30, 22, 22] }, { what: 'own', s: 1540, len: 50, side: 1, set: 24, foot: [-3, 4, 4, 12] }],
     houses: { kinds: [1], floors: (s, x) => (s < 1000 ? (x < 0.4 ? 5 : x < 0.8 ? 6 : 8) : x < 0.6 ? 2 : 3), tall: 1, block: 1, arcade: 0, front: [10, 6] },
     street: { parked: 0.22, trees: 0.9, cafe: 0.25, scooter: 0.08, people: 1.2, garland: 0 } },
 };
 export type PlaceId = keyof typeof PLACES;
-/** Roads rebuilt to a new lap (2026-12-30: the Bosphorus and Balat; 2026-12-31: Beyoglu, Nisantasi, Galata and Bagdat). A time set on the old lap is not a time on this one: their saved bests
+/** Roads rebuilt to a new lap (2026-12-30: the Bosphorus and Balat; 2026-12-31: Beyoglu, Nisantasi, Galata and Bagdat, then the nine others: new laps or new road widths). A time set on the old lap is not a time on this one: their saved bests
  *  and ghosts are dropped once (career.ts readSave, modes.ts ghostKey), and the app posts their times to new boards (se.best.coast2,
  *  se.best.balat2 and the others ending in 2 in ios/GameCenter.swift), so an older version's times on the old lap stay on the old boards. */
-export const MAP_REV: Partial<Record<PlaceId, number>> = { coast: 2, balat: 2, beyoglu: 2, nisantasi: 2, galata: 2, bagdat: 2 };
+export const MAP_REV: Partial<Record<PlaceId, number>> = { coast: 2, balat: 2, beyoglu: 2, nisantasi: 2, galata: 2, bagdat: 2, yildirim: 2, tokyo: 2, napoli: 2, como: 2, roma: 2, osaka: 2, kyoto: 2, izmir: 2, ankara: 2 };
 /** The road tunnel of each lap, from and to along it (world/tunnel.ts). Look only. Clear of the water, the landmarks, the ramps and the side lanes. */
 /** The height of the climb at s (see Place.climb): 0 where the place has none. */
 export const climbAt = (id: PlaceId, s: number, L: number): number => {
@@ -205,7 +205,7 @@ export const climbAt = (id: PlaceId, s: number, L: number): number => {
 };
 export const TUNNEL: Record<PlaceId, [number, number]> = {
   coast: [0, 0], beyoglu: [1396, 1536], nisantasi: [816, 956], galata: [0, 0], bagdat: [1560, 1700], yildirim: [1894, 2034], balat: [0, 0], tokyo: [1840, 1950], uludag: [0, 0],
-  napoli: [1020, 1160], como: [1692, 1832], roma: [1052, 1192], osaka: [2478, 2618], kyoto: [2166, 2306], izmir: [2300, 2440], ankara: [1140, 1280],
+  napoli: [1020, 1160], como: [960, 1100], roma: [1052, 1192], osaka: [2478, 2618], kyoto: [2166, 2306], izmir: [2300, 2440], ankara: [1140, 1280],
 };
 /** How deep in the tunnel this distance along the lap is: 0 outside, 1 from 14 m behind a portal. */
 /** Places with no tunnel have [0, 0]. */
