@@ -111,9 +111,9 @@ export const valley = (lay: Layout, floor: number): THREE.Mesh => {
 /** The far shore across the water, seen from a terrace (Galata over the Golden Horn): roofs climbing a low hill and, along its crest, mosques
  *  with their domes and pencil minarets, pale in the haze by day, by night dark with lit windows and the mosques floodlit. One draw.
  *  x: the shoreline (metres, the land lies to the west of it); from z0 to z1 along it. */
-export const skyline = (x: number, z0: number, z1: number): THREE.Mesh => {
+export const skyline = (x: number, z0: number, z1: number, haze = 0.62): THREE.Mesh => { // haze: how far the day's air pales it at most (a town across a valley stands clearer than one across the water)
   const r = seeded(1453), pos: number[] = [], col: number[] = [], sky = new THREE.Color(0.66, 0.74, 0.86), day = !!hr.sun, c = new THREE.Color();
-  const tone = (hexc: number, away: number, lit = 0): number[] => { c.set(hexc); if (day) c.lerp(sky, Math.min(0.62, 0.3 + away / 5000)); else c.multiplyScalar(0.05 + lit); return [c.r, c.g, c.b]; };
+  const tone = (hexc: number, away: number, lit = 0): number[] => { c.set(hexc); if (haze < 0.5) c.multiplyScalar(0.62); /* unlit, near-white walls read as a bank of cloud: shade them as a town in the valley's shadow */ if (day) c.lerp(sky, Math.min(haze, 0.3 + away / 5000)); else c.multiplyScalar(0.05 + lit); return [c.r, c.g, c.b]; };
   const tri = (a: number[], b: number[], d: number[], k: number[]): void => { for (const v of [a, b, d]) { pos.push(v[0], v[1], v[2]); col.push(...k); } };
   const quad = (a: number[], b: number[], d: number[], e: number[], k: number[]): void => { tri(a, b, d, k); tri(a, d, e, k); };
   const ground = (px: number): number => Math.max(0, (x - px) * 0.12); // the hill rises back from the water
@@ -138,5 +138,5 @@ export const skyline = (x: number, z0: number, z1: number): THREE.Mesh => {
     box(px, z + (r() - 0.5) * 6, 8 + r() * 7, 9 + r() * 6, 6 + r() * 9, tone([0xe9e1d2, 0xd9c7a8, 0xefe9de, 0xc9a990, 0xd6b8a0][Math.floor(r() * 5)], away), tone(0x9a4a32, away)); }
   const span = z1 - z0; for (const [f, k, size] of [[0.18, 3.2, 1.25], [0.47, 4.6, 1.5], [0.76, 3.6, 1.1]] as const) mosque(x - 60 - k * 40, z0 + span * f, size, 800);
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.computeBoundingSphere();
-  return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: true }));
+  return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: haze >= 0.5 }));
 };

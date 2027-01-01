@@ -91,7 +91,7 @@ export const mountain = (): THREE.Mesh => {
     c.fillStyle = col[0]; ridge(); c.globalCompositeOperation = 'source-atop'; c.fillStyle = col[1];
     // Snow above one ragged height, with short gullies running on down
     // snow down to a ragged line, its edge soft, thinning into streaks down the gullies and ribs: no hard cut edges or solid triangles
-    for (let x = 0; x < 1024; x += 2) { const line = 70 + 16 * Math.sin(x / 61) + 9 * Math.sin(x / 23 + 1) + 6 * Math.sin(x / 7.3), gully = Math.max(0, Math.sin(x / 29 + Math.sin(x / 71) * 2)) ** 4 * (26 + 16 * Math.sin(x / 97)), end = line + gully;
+    for (let x = 0; x < 1024; x += 2) { const line = 104 + 18 * Math.sin(x / 61) + 9 * Math.sin(x / 23 + 1) + 6 * Math.sin(x / 7.3), gully = Math.max(0, Math.sin(x / 29 + Math.sin(x / 71) * 2)) ** 4 * (34 + 18 * Math.sin(x / 97)), end = line + gully;
       const g = c.createLinearGradient(0, end - 18, 0, end + 6); g.addColorStop(0, col[1]); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = col[1]; c.globalAlpha = 0.92; c.fillRect(x, 0, 2, end - 18); c.fillStyle = g; c.fillRect(x, end - 18, 2, 24); }
     c.globalAlpha = 1;
     // forest on the lower slopes, darker towards the foot
